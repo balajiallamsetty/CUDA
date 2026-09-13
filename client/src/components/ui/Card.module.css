@@ -1,0 +1,21 @@
+.card {
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-line-soft);
+  border-radius: 1rem; /* matches rounded-2xl */
+  padding: var(--space-5);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.card:hover {
+  border-color: rgba(79, 70, 229, 0.28);
+  box-shadow: var(--shadow-md);
+}
+
+.card h3 {
+  margin-bottom: var(--space-2);
+}
+
+.card p:last-child {
+  margin-bottom: 0;
+}
