@@ -34,7 +34,9 @@ Failed logins apply a **progressive delay** keyed by email (in-process memory) p
 
 Multi-instance production (more than one Render/API process) must share this state via **Redis or Mongo**; the in-memory map is per process and resets on deploy.
 
-CI runs Gitleaks and Semgrep with `continue-on-error` so a missing marketplace action or failed Python install does not fail the pipeline. Local gates are `scripts/git-secret-scan.mjs` and `eslint-plugin-security` on the server.
+CI runs Gitleaks and Semgrep **without** `continue-on-error`. Findings or a failed Semgrep install fail the job. Checkout uses `fetch-depth: 0`. Action tags are pinned to commit SHAs. Local gates: `scripts/git-secret-scan.mjs` (gitleaks CLI was not installed on the close-out machine), `semgrep --config p/owasp-top-ten`, and `eslint-plugin-security` on the server.
+
+Gitleaks Action on a private repo may require a Gitleaks license; that is an expected CI failure until licensed.
 
 ## Incident basics
 
