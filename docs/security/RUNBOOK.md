@@ -34,6 +34,8 @@ Failed logins apply a **progressive delay** keyed by email (in-process memory) p
 
 Multi-instance production (more than one Render/API process) must share this state via **Redis or Mongo**; the in-memory map is per process and resets on deploy.
 
+CI runs Gitleaks and Semgrep with `continue-on-error` so a missing marketplace action or failed Python install does not fail the pipeline. Local gates are `scripts/git-secret-scan.mjs` and `eslint-plugin-security` on the server.
+
 ## Incident basics
 
 1. Disable compromised users (`isActive: false`) — sessions die via `credentialsChangedAt`.
