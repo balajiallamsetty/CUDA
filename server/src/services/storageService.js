@@ -12,7 +12,9 @@ function resolveUploadRoot() {
 }
 
 /**
- * Local disk storage abstraction (S3-compatible swap later).
+ * Local disk storage. Render's filesystem is ephemeral — files are lost on
+ * deploy/restart. Swap this adapter for S3/R2/Cloudinary before production
+ * document delivery. Do not treat local keys as durable.
  */
 export const storageService = {
   async ensureReady() {
