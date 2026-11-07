@@ -45,6 +45,7 @@ const userSchema = new mongoose.Schema(
     isActive: { type: Boolean, default: true, index: true },
     lastLoginAt: { type: Date },
     passwordChangedAt: { type: Date },
+    credentialsChangedAt: { type: Date },
     emailVerifiedAt: { type: Date },
   },
   { timestamps: true },

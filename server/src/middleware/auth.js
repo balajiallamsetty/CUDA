@@ -10,8 +10,8 @@ export function getAuthCookieOptions() {
   return {
     httpOnly: true,
     secure: env.isProd,
-    sameSite: env.isProd ? 'none' : 'lax',
-    maxAge: 7 * 24 * 60 * 60 * 1000,
+    sameSite: 'lax',
+    maxAge: env.jwtExpiresMs,
     path: '/',
   };
 }
@@ -20,7 +20,7 @@ export function signToken(user) {
   return jwt.sign(
     { sub: user._id.toString(), role: user.role, email: user.email },
     env.jwtSecret,
-    { expiresIn: env.jwtExpiresIn },
+    { expiresIn: env.jwtExpiresIn, algorithm: 'HS256' },
   );
 }
 
@@ -32,15 +32,17 @@ export function clearAuthCookie(res) {
   res.clearCookie(COOKIE_NAME, {
     httpOnly: true,
     secure: env.isProd,
-    sameSite: env.isProd ? 'none' : 'lax',
+    sameSite: 'lax',
     path: '/',
   });
 }
 
 function assertSessionStillValid(user, payload) {
-  if (user.passwordChangedAt && payload.iat) {
-    const changedMs = new Date(user.passwordChangedAt).getTime();
-    if (payload.iat * 1000 < changedMs) {
+  if (!payload.iat) return;
+  const iatMs = payload.iat * 1000;
+  const stamps = [user.passwordChangedAt, user.credentialsChangedAt].filter(Boolean);
+  for (const stamp of stamps) {
+    if (iatMs < new Date(stamp).getTime()) {
       throw new AppError('Session expired. Please sign in again.', 401);
     }
   }
@@ -55,7 +57,7 @@ export async function authenticate(req, res, next) {
 
     let payload;
     try {
-      payload = jwt.verify(token, env.jwtSecret);
+      payload = jwt.verify(token, env.jwtSecret, { algorithms: ['HS256'] });
     } catch {
       throw new AppError('Invalid or expired session', 401);
     }
@@ -77,7 +79,7 @@ export async function optionalAuthenticate(req, res, next) {
   try {
     const token = req.cookies?.[COOKIE_NAME];
     if (!token) return next();
-    const payload = jwt.verify(token, env.jwtSecret);
+    const payload = jwt.verify(token, env.jwtSecret, { algorithms: ['HS256'] });
     const user = await User.findById(payload.sub);
     if (user && user.isActive) {
       try {

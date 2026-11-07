@@ -80,6 +80,7 @@ export async function updateUser(id, payload, actor, meta = {}) {
     assertCanManageRole(actor, payload.role, user.role);
     const previous = user.role;
     user.role = payload.role;
+    user.credentialsChangedAt = new Date();
     await writeAuditLog({
       action: 'USER_ROLE_CHANGED',
       actor: actor._id,
@@ -98,6 +99,7 @@ export async function updateUser(id, payload, actor, meta = {}) {
       throw new AppError('You cannot disable your own account', 400);
     }
     user.isActive = payload.isActive;
+    user.credentialsChangedAt = new Date();
     await writeAuditLog({
       action: payload.isActive ? 'USER_ENABLED' : 'USER_DISABLED',
       actor: actor._id,
