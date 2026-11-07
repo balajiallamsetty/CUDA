@@ -45,7 +45,7 @@ export default function LoginPage() {
   const registerLink = `/register${searchParams.toString() ? `?${searchParams.toString()}` : ''}`;
 
   return (
-    <div className="min-h-screen bg-accent-panel px-4 py-16">
+    <div className="min-h-screen min-h-[100dvh] bg-accent-panel px-4 py-16">
       <PageMeta title="Log in" description="Log in to your CUDA Solutions account." path="/login" />
       <div className="mx-auto max-w-md rounded-2xl border border-line-soft bg-white p-8 shadow-card">
         <Logo className="mb-6" />
@@ -53,8 +53,8 @@ export default function LoginPage() {
         <h1 className="!text-3xl">Log in</h1>
         <p className="lead mb-6">Access your requests, projects, and messages.</p>
         <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
-          <Input label="Email" type="email" name="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-          <Input label="Password" type="password" name="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <Input label="Email" type="email" name="email" autoComplete="username" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <Input label="Password" type="password" name="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
           <Button type="submit" disabled={submitting}>{submitting ? 'Signing in…' : 'Log in'}</Button>
         </form>
         <p className="mt-4 text-sm text-muted">

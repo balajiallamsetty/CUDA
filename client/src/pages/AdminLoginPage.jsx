@@ -41,8 +41,8 @@ export default function AdminLoginPage() {
         <h1>Sign in</h1>
         <p className="lead">Staff access for the CUDA Solutions operations dashboard.</p>
         <form className="stack" onSubmit={onSubmit} style={{ marginTop: '1.5rem' }}>
-          <Input label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-          <Input label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <Input label="Email" type="email" name="email" autoComplete="username" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <Input label="Password" type="password" name="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
           <Button type="submit" disabled={submitting}>{submitting ? 'Signing in…' : 'Sign in'}</Button>
         </form>
         <p style={{ marginTop: '1rem' }}>

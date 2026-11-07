@@ -119,12 +119,12 @@ export default function StartProjectPage() {
           ) : (
             <form className="stack" onSubmit={onSubmit} noValidate>
               <div className="grid-2">
-                <Input label="Name" name="name" value={form.name} onChange={onChange} error={errors.name} required />
-                <Input label="Email" name="email" type="email" value={form.email} onChange={onChange} error={errors.email} required />
+                <Input label="Name" name="name" autoComplete="name" value={form.name} onChange={onChange} error={errors.name} required />
+                <Input label="Email" name="email" type="email" autoComplete="email" inputMode="email" value={form.email} onChange={onChange} error={errors.email} required />
               </div>
               <div className="grid-2">
-                <Input label="Phone" name="phone" value={form.phone} onChange={onChange} />
-                <Input label="Organization" name="organization" value={form.organization} onChange={onChange} />
+                <Input label="Phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" value={form.phone} onChange={onChange} />
+                <Input label="Organization" name="organization" autoComplete="organization" value={form.organization} onChange={onChange} />
               </div>
               <div className="grid-2">
                 <Select label="Organization type" name="organizationType" value={form.organizationType} onChange={onChange}>

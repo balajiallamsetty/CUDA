@@ -1,15 +1,53 @@
-import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, Navigate } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, NavLink, Outlet, Navigate, useLocation } from 'react-router-dom';
 import { isStaffRole } from '@vignak/shared';
 import { useAuth } from '../context/AuthContext';
+import { useDrawerA11y } from '../hooks/useDrawerA11y';
 import Button from '../components/ui/Button';
 import Logo from '../components/brand/Logo';
 import { dashboardNavForUser } from '../constants/site';
 import * as api from '../services/api';
 
+function DashboardNav({ links, onNavigate }) {
+  return (
+    <nav className="flex flex-col gap-1" aria-label="Dashboard">
+      {links.map((link) => (
+        <NavLink
+          key={link.to}
+          to={link.to}
+          end={link.end}
+          title={link.hint}
+          aria-description={link.hint}
+          onClick={onNavigate}
+          className={({ isActive }) =>
+            `min-h-11 rounded-md px-3 py-2.5 text-sm font-semibold ${
+              isActive ? 'bg-accent-soft text-accent-hover' : 'text-slate-vignak hover:bg-line-soft'
+            }`
+          }
+        >
+          <span className="block">{link.label}</span>
+          {link.hint && (
+            <span className="mt-0.5 block text-[11px] font-medium leading-snug text-muted">{link.hint}</span>
+          )}
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
+
 export default function DashboardLayout() {
   const { user, logout } = useAuth();
+  const location = useLocation();
   const [overview, setOverview] = useState(null);
+  const [open, setOpen] = useState(false);
+  const panelRef = useRef(null);
+  const close = useCallback(() => setOpen(false), []);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [location.pathname]);
+
+  useDrawerA11y({ open, onClose: close, containerRef: panelRef });
 
   useEffect(() => {
     if (!user || isStaffRole(user.role)) return undefined;
@@ -31,7 +69,7 @@ export default function DashboardLayout() {
   const links = dashboardNavForUser(user, overview);
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-screen min-h-[100dvh] bg-surface">
       <header className="border-b border-line-soft bg-white">
         <div className="mx-auto flex max-w-container items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Link to="/"><Logo /></Link>
@@ -39,34 +77,41 @@ export default function DashboardLayout() {
             <span className="hidden text-sm text-muted sm:inline">{user?.name}</span>
             <Button as={Link} to="/" size="sm" variant="ghost">Site</Button>
             <Button size="sm" variant="secondary" onClick={() => logout()}>Log out</Button>
+            <button
+              type="button"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-line bg-white px-3 text-sm font-semibold lg:hidden"
+              aria-expanded={open}
+              aria-controls="dashboard-nav"
+              aria-label={open ? 'Close menu' : 'Open menu'}
+              onClick={() => setOpen((v) => !v)}
+            >
+              Menu
+            </button>
           </div>
         </div>
       </header>
       <div className="mx-auto grid max-w-container gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[220px_1fr]">
-        <aside className="h-fit rounded-2xl border border-line-soft bg-white p-3 shadow-soft">
-          <nav className="flex flex-col gap-1" aria-label="Dashboard">
-            {links.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.end}
-                title={link.hint}
-                aria-description={link.hint}
-                className={({ isActive }) =>
-                  `rounded-md px-3 py-2.5 text-sm font-semibold ${
-                    isActive ? 'bg-accent-soft text-accent-hover' : 'text-slate-vignak hover:bg-line-soft'
-                  }`
-                }
-              >
-                <span className="block">{link.label}</span>
-                {link.hint && (
-                  <span className="mt-0.5 block text-[11px] font-medium leading-snug text-muted">{link.hint}</span>
-                )}
-              </NavLink>
-            ))}
-          </nav>
+        <aside className="hidden h-fit rounded-2xl border border-line-soft bg-white p-3 shadow-soft lg:block">
+          <DashboardNav links={links} />
         </aside>
-        <main>
+        {open && (
+          <>
+            <button
+              type="button"
+              className="fixed inset-0 z-40 bg-ink/45 lg:hidden"
+              aria-label="Close menu"
+              onClick={close}
+            />
+            <aside
+              id="dashboard-nav"
+              ref={panelRef}
+              className="fixed inset-y-0 left-0 z-50 w-[min(280px,86vw)] overflow-y-auto border-r border-line-soft bg-white p-4 shadow-lift lg:hidden"
+            >
+              <DashboardNav links={links} onNavigate={close} />
+            </aside>
+          </>
+        )}
+        <main id="main-content" tabIndex={-1}>
           <Outlet />
         </main>
       </div>

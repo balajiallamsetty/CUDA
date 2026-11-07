@@ -51,6 +51,8 @@ export default function ResetPasswordPage() {
           <Input
             label={`New password (min ${MIN_PASSWORD_LENGTH} characters)`}
             type="password"
+            name="password"
+            autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required

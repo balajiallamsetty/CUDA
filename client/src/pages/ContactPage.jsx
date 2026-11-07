@@ -103,9 +103,9 @@ export default function ContactPage() {
             </Card>
           ) : (
             <form className="stack" onSubmit={onSubmit} noValidate>
-              <Input label="Name" name="name" value={form.name} onChange={onChange} error={errors.name} required />
-              <Input label="Email" name="email" type="email" value={form.email} onChange={onChange} error={errors.email} required />
-              <Input label="Phone" name="phone" value={form.phone} onChange={onChange} error={errors.phone} />
+              <Input label="Name" name="name" autoComplete="name" value={form.name} onChange={onChange} error={errors.name} required />
+              <Input label="Email" name="email" type="email" autoComplete="email" inputMode="email" value={form.email} onChange={onChange} error={errors.email} required />
+              <Input label="Phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" value={form.phone} onChange={onChange} error={errors.phone} />
               <Input label="Subject" name="subject" value={form.subject} onChange={onChange} error={errors.subject} required />
               <Textarea label="Message" name="message" value={form.message} onChange={onChange} error={errors.message} required />
               <input

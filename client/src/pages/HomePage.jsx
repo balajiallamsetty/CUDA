@@ -52,12 +52,12 @@ export default function HomePage() {
         path="/"
       />
 
-      <section className="relative isolate min-h-[min(92vh,880px)] overflow-hidden bg-ink text-white">
+      <section className="hero-min relative isolate overflow-hidden bg-ink text-white">
         <div className="absolute inset-0" aria-hidden="true">
-          <img src={heroImage} alt="" className="h-full w-full object-cover opacity-55" />
+          <img src={heroImage} alt="" className="h-full w-full max-w-full object-cover opacity-55" />
           <div className="absolute inset-0 bg-gradient-to-br from-ink via-ink/85 to-accent/40" />
         </div>
-        <div className="relative mx-auto flex min-h-[min(92vh,880px)] max-w-container flex-col justify-center px-4 pb-20 pt-[calc(72px+3rem)] sm:px-6">
+        <div className="hero-min relative mx-auto flex max-w-container flex-col justify-center px-4 pb-20 pt-[calc(72px+3rem)] sm:px-6">
           <p className="mb-4 font-display text-4xl text-accent-mist md:text-5xl">{pa.hero.brand}</p>
           <h1 className="max-w-3xl !text-white md:!text-5xl lg:!text-6xl">{pa.hero.headline}</h1>
           <p className="mt-5 max-w-xl text-lg text-white/80">{pa.hero.support}</p>

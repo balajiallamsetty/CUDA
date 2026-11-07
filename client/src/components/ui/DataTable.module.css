@@ -37,7 +37,7 @@
   background: #f3f7fb;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 767px) {
   .table {
     min-width: 0;
   }

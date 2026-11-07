@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, Navigate, useLocation } from 'react-router-dom';
 import { PERMISSIONS } from '@vignak/shared';
 import { useAuth } from '../context/AuthContext';
+import { useDrawerA11y } from '../hooks/useDrawerA11y';
 import { Loading } from '../components/ui/Loading';
 import Button from '../components/ui/Button';
 import styles from './AdminShell.module.css';
@@ -24,6 +25,14 @@ export default function AdminShell() {
   const { user, loading, logout, can, isStaff } = useAuth();
   const location = useLocation();
   const [open, setOpen] = useState(false);
+  const panelRef = useRef(null);
+  const close = useCallback(() => setOpen(false), []);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [location.pathname]);
+
+  useDrawerA11y({ open, onClose: close, containerRef: panelRef });
 
   if (loading) {
     return (
@@ -45,9 +54,13 @@ export default function AdminShell() {
 
   return (
     <div className={styles.shell}>
-      <aside className={`${styles.sidebar} ${open ? styles.sidebarOpen : ''}`}>
+      <aside
+        id="admin-nav"
+        ref={panelRef}
+        className={`${styles.sidebar} ${open ? styles.sidebarOpen : ''}`}
+      >
         <div className={styles.brand}>
-          <Link to="/admin/dashboard" onClick={() => setOpen(false)}>CUDA Admin</Link>
+          <Link to="/admin/dashboard" onClick={close}>CUDA Admin</Link>
         </div>
         <nav className={styles.nav} aria-label="Admin">
           {links.map((item) => (
@@ -55,7 +68,7 @@ export default function AdminShell() {
               key={item.to}
               to={item.to}
               className={({ isActive }) => `${styles.link} ${isActive ? styles.active : ''}`}
-              onClick={() => setOpen(false)}
+              onClick={close}
             >
               {item.label}
             </NavLink>
@@ -70,7 +83,14 @@ export default function AdminShell() {
       </aside>
       <div className={styles.main}>
         <header className={styles.topbar}>
-          <button type="button" className={styles.menuBtn} onClick={() => setOpen((v) => !v)} aria-label="Toggle menu">
+          <button
+            type="button"
+            className={styles.menuBtn}
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls="admin-nav"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+          >
             Menu
           </button>
           <p className={styles.topTitle}>Operations</p>
@@ -79,7 +99,7 @@ export default function AdminShell() {
           <Outlet />
         </div>
       </div>
-      {open && <button type="button" className={styles.backdrop} aria-label="Close menu" onClick={() => setOpen(false)} />}
+      {open && <button type="button" className={styles.backdrop} aria-label="Close menu" onClick={close} />}
     </div>
   );
 }

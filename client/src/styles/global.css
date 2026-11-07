@@ -48,6 +48,7 @@
 @layer components {
   .app-shell {
     @apply min-h-screen flex flex-col;
+    min-height: 100dvh;
   }
 
   .app-main {
@@ -62,6 +63,11 @@
     @apply left-0;
   }
 
+  .hero-min {
+    min-height: min(100vh, 880px);
+    min-height: min(92dvh, 880px);
+  }
+
   .page-hero {
     @apply relative overflow-hidden pt-[calc(72px+4rem)] pb-16 bg-accent-panel;
   }
@@ -72,6 +78,22 @@
 
   .lead {
     @apply text-lg max-w-xl text-slate-vignak;
+  }
+}
+
+.stack {
+  display: grid;
+  gap: 1rem;
+}
+
+.grid-2 {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .grid-2 {
+    grid-template-columns: 1fr 1fr;
   }
 }
 

@@ -85,7 +85,7 @@ export default function RegisterPage() {
     : 'Submit a tracked service request and follow progress in your dashboard.';
 
   return (
-    <div className="min-h-screen bg-accent-panel px-4 py-16">
+    <div className="min-h-screen min-h-[100dvh] bg-accent-panel px-4 py-16">
       <PageMeta
         title="Create Account"
         description="Create a CUDA Solutions account to submit project assistance requests and track status."
@@ -97,14 +97,14 @@ export default function RegisterPage() {
         <h1 className="!text-3xl">Create your account</h1>
         <p className="lead mb-6">{serviceHint}</p>
         <form className="grid gap-4 sm:grid-cols-2" onSubmit={onSubmit} noValidate>
-          <Input className="sm:col-span-2" label="Full name" name="name" value={form.name} onChange={onChange} required />
-          <Input className="sm:col-span-2" label="Email" type="email" name="email" value={form.email} onChange={onChange} required />
+          <Input className="sm:col-span-2" label="Full name" name="name" autoComplete="name" value={form.name} onChange={onChange} required />
+          <Input className="sm:col-span-2" label="Email" type="email" name="email" autoComplete="email" inputMode="email" value={form.email} onChange={onChange} required />
           <Select className="sm:col-span-2" label="I am a" name="customerType" value={form.customerType} onChange={onChange}>
             {CUSTOMER_TYPE_VALUES.map((t) => (
               <option key={t} value={t}>{CUSTOMER_TYPE_LABELS[t]}</option>
             ))}
           </Select>
-          <Input label="Phone" name="phone" value={form.phone} onChange={onChange} />
+          <Input label="Phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" value={form.phone} onChange={onChange} />
           <Input label="Institution / organization" name="institution" value={form.institution} onChange={onChange} />
           <Input label="Course" name="course" value={form.course} onChange={onChange} placeholder="B.Tech CSE" />
           <Select label="Year" name="year" value={form.year} onChange={onChange}>
@@ -120,9 +120,10 @@ export default function RegisterPage() {
             value={form.password}
             onChange={onChange}
             required
+            autoComplete="new-password"
             hint="8+ characters with upper, lower, number, and special character"
           />
-          <Input label="Confirm password" type="password" name="passwordConfirm" value={form.passwordConfirm} onChange={onChange} required />
+          <Input label="Confirm password" type="password" name="passwordConfirm" autoComplete="new-password" value={form.passwordConfirm} onChange={onChange} required />
           <div className="sm:col-span-2 space-y-2" aria-live="polite">
             <div className="h-1.5 overflow-hidden rounded-full bg-line-soft">
               <div

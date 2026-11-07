@@ -39,6 +39,9 @@ export default {
         sans: ['"DM Sans"', 'Segoe UI', 'sans-serif'],
         display: ['"Instrument Serif"', 'Georgia', 'serif'],
       },
+      screens: {
+        xs: '480px',
+      },
       maxWidth: {
         container: '1440px',
       },

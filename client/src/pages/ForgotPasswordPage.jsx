@@ -31,7 +31,7 @@ export default function ForgotPasswordPage() {
           <p>Check your email (or server logs in development) for the reset link.</p>
         ) : (
           <form className="stack" onSubmit={onSubmit}>
-            <Input label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <Input label="Email" type="email" name="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
             <Button type="submit">Send reset link</Button>
           </form>
         )}
