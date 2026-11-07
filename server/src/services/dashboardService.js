@@ -1,4 +1,13 @@
-import { ROLES, LEAD_STATUSES, TALK_STATUSES, WORK_PROJECT_STATUSES, MILESTONE_STATUSES, TASK_STATUSES } from '@vignak/shared';
+import {
+  ROLES,
+  LEAD_STATUSES,
+  TALK_STATUSES,
+  WORK_PROJECT_STATUSES,
+  MILESTONE_STATUSES,
+  TASK_STATUSES,
+  PERMISSIONS,
+  roleHasPermission,
+} from '@vignak/shared';
 import { Lead } from '../models/Lead.js';
 import { Inquiry } from '../models/Inquiry.js';
 import { Project } from '../models/Project.js';
@@ -21,6 +30,7 @@ export async function getDashboardStats(user) {
   }
 
   const now = new Date();
+  const scopedProjectIds = await WorkProject.find(projectFilter).distinct('_id');
 
   const [
     totalLeads,
@@ -65,10 +75,12 @@ export async function getDashboardStats(user) {
         { $group: { _id: '$status', count: { $sum: 1 } } },
       ]),
       Milestone.countDocuments({
+        workProject: { $in: scopedProjectIds },
         status: { $ne: MILESTONE_STATUSES.COMPLETED },
         dueDate: { $lt: now },
       }),
       Task.countDocuments({
+        workProject: { $in: scopedProjectIds },
         status: { $nin: [TASK_STATUSES.COMPLETED] },
         dueDate: { $lt: now },
       }),
@@ -81,17 +93,23 @@ export async function getDashboardStats(user) {
       ]),
     ]);
 
-  const paymentCount = await Payment.countDocuments({});
   let paymentsTotals = null;
-  if (paymentCount > 0) {
-    const totals = await Payment.aggregate([
-      { $group: { _id: '$status', count: { $sum: 1 }, amount: { $sum: '$amount' } } },
-    ]);
-    paymentsTotals = totals.map((row) => ({
-      status: row._id,
-      count: row.count,
-      amount: row.amount,
-    }));
+  if (roleHasPermission(user.role, PERMISSIONS.PAYMENTS_READ)) {
+    const paymentFilter = user.role === ROLES.STAFF
+      ? { workProject: { $in: scopedProjectIds } }
+      : {};
+    const paymentCount = await Payment.countDocuments(paymentFilter);
+    if (paymentCount > 0) {
+      const totals = await Payment.aggregate([
+        { $match: paymentFilter },
+        { $group: { _id: '$status', count: { $sum: 1 }, amount: { $sum: '$amount' } } },
+      ]);
+      paymentsTotals = totals.map((row) => ({
+        status: row._id,
+        count: row.count,
+        amount: row.amount,
+      }));
+    }
   }
 
   const assigneeIds = workload.map((w) => w._id);
