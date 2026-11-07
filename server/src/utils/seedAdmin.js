@@ -14,6 +14,11 @@ async function seedAdmin() {
   const password = process.env.ADMIN_PASSWORD;
   const name = process.env.ADMIN_NAME || 'Vignak Admin';
 
+  if (process.env.NODE_ENV === 'production' && process.env.SEED_CONFIRM !== 'true') {
+    console.error('Refusing to seed in production without SEED_CONFIRM=true');
+    process.exit(1);
+  }
+
   if (!email || !password) {
     console.error('Set ADMIN_EMAIL and ADMIN_PASSWORD in server/.env before seeding.');
     process.exit(1);

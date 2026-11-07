@@ -14,6 +14,10 @@ export async function connectDatabase(uri = env.mongodbUri, { retries = 5, delay
     try {
       await mongoose.connect(uri, {
         serverSelectionTimeoutMS: 10000,
+        connectTimeoutMS: 10000,
+        socketTimeoutMS: 45000,
+        maxPoolSize: 10,
+        retryWrites: true,
       });
       return mongoose.connection;
     } catch (err) {

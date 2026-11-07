@@ -44,6 +44,7 @@ export function errorHandler(err, req, res, _next) {
   const payload = {
     success: false,
     message,
+    requestId: req.id,
   };
 
   if (err.details && statusCode < 500) {

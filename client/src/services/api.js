@@ -233,15 +233,31 @@ export function postAdminProjectMessage(projectId, body, visibility = 'CLIENT') 
 }
 
 export async function uploadAdminProjectDocument(projectId, formData) {
-  const API_BASE = import.meta.env.VITE_API_URL || '';
-  const res = await fetch(`${API_BASE}/api/admin/work-projects/${projectId}/documents`, {
-    method: 'POST',
-    credentials: 'include',
-    body: formData,
-  });
-  const data = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(data?.message || 'Upload failed');
-  return data;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/work-projects/${projectId}/documents`, {
+      method: 'POST',
+      credentials: 'include',
+      body: formData,
+      signal: controller.signal,
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      if (res.status === 401 && unauthorizedHandler && !handlingUnauthorized) {
+        handlingUnauthorized = true;
+        try {
+          await unauthorizedHandler();
+        } finally {
+          handlingUnauthorized = false;
+        }
+      }
+      throw new Error(data?.message || 'Upload failed');
+    }
+    return data;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export function forgotPassword(payload) {
