@@ -54,9 +54,12 @@ export function toActivityDto(row) {
 
 export function stripInternals(value, seen = new Set()) {
   if (value == null || typeof value !== 'object') return value;
+  if (value instanceof Date || Buffer.isBuffer(value) || value._bsontype) return value;
   if (seen.has(value)) return value;
   seen.add(value);
   if (Array.isArray(value)) return value.map((item) => stripInternals(item, seen));
+  const proto = Object.getPrototypeOf(value);
+  if (proto && proto !== Object.prototype) return value;
   const out = { ...value };
   for (const key of FORBIDDEN_RESPONSE_KEYS) {
     delete out[key];

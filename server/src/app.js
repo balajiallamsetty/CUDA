@@ -9,6 +9,7 @@ import { globalLimiter } from './middleware/rateLimiters.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { csrfOriginGuard } from './middleware/csrfOrigin.js';
 import { mongoSanitize } from './middleware/mongoSanitize.js';
+import { stripInternals } from './utils/dto.js';
 import healthRoutes from './routes/healthRoutes.js';
 import readyRoutes from './routes/readyRoutes.js';
 import leadRoutes from './routes/leadRoutes.js';
@@ -65,6 +66,11 @@ export function createApp() {
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
   app.use(mongoSanitize);
+  app.use((req, res, next) => {
+    const sendJson = res.json.bind(res);
+    res.json = (body) => sendJson(stripInternals(body));
+    return next();
+  });
   app.use(csrfOriginGuard);
   app.use(globalLimiter);
 

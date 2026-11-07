@@ -18,6 +18,7 @@ import { PasswordResetToken } from '../src/models/PasswordResetToken.js';
 import { Lead } from '../src/models/Lead.js';
 import { Inquiry } from '../src/models/Inquiry.js';
 import { containsForbiddenKey } from '../src/utils/dto.js';
+import { isNonJsonRoute, listExpressRoutes, requiresSessionAuth } from '../src/utils/listRoutes.js';
 import { parsePagination } from '../src/utils/pagination.js';
 import { errorHandler } from '../src/middleware/errorHandler.js';
 import { shouldRefuseProductionSeed } from '../src/utils/seedAdmin.js';
@@ -159,22 +160,37 @@ describe('phase-4 IDOR', () => {
       size: 12,
       clientVisible: true,
     });
+    const lead = await Lead.create({
+      name: 'Owner Lead',
+      email: 'owner@test.com',
+      service: LEAD_SERVICES.WEBSITE,
+      description: 'Need a brochure site for the company homepage.',
+      user: a._id,
+    });
 
     const other = await loginAgent('other@test.com');
-    const paths = [
-      `/api/auth/me/service-requests/${sr._id}`,
-      `/api/auth/me/work-projects/${project._id}`,
-      `/api/auth/me/quotations/${quote._id}`,
-      `/api/auth/me/payments/${payment._id}`,
-      `/api/auth/me/deliverables/${deliverable._id}`,
-      `/api/auth/me/notifications/${note._id}/read`,
-      `/api/auth/me/documents/${doc._id}/download`,
+    const checks = [
+      ['get', `/api/auth/me/leads/${lead._id}`],
+      ['get', `/api/auth/me/service-requests/${sr._id}`],
+      ['get', `/api/auth/me/work-projects/${project._id}`],
+      ['post', `/api/auth/me/work-projects/${project._id}/messages`],
+      ['get', `/api/auth/me/quotations/${quote._id}`],
+      ['post', `/api/auth/me/quotations/${quote._id}/approve`],
+      ['post', `/api/auth/me/quotations/${quote._id}/reject`],
+      ['get', `/api/auth/me/payments/${payment._id}`],
+      ['get', `/api/auth/me/deliverables/${deliverable._id}`],
+      ['post', `/api/auth/me/deliverables/${deliverable._id}/approve`],
+      ['post', `/api/auth/me/deliverables/${deliverable._id}/request-changes`],
+      ['patch', `/api/auth/me/notifications/${note._id}/read`],
+      ['get', `/api/auth/me/documents/${doc._id}/download`],
     ];
     expect(b.email).toBe('other@test.com');
-    for (const p of paths) {
-      const method = p.includes('/read') ? 'patch' : 'get';
-      const res = await other[method](p);
-      expect(`${p}:${res.status}`).toMatch(/:(403|404)$/);
+    for (const [method, p] of checks) {
+      const req = other[method](p);
+      const res = method === 'get' || method === 'patch'
+        ? await req
+        : await req.send({ body: 'Hello from the other account.', reason: 'nope' });
+      expect(`${method.toUpperCase()} ${p}:${res.status}`).toMatch(/:(403|404)$/);
     }
   });
 });
@@ -366,3 +382,97 @@ describe('SEC-008 token expiry and single-use', () => {
     expect(reuse.status).toBe(400);
   });
 });
+
+function instantiatePath(routePath) {
+  return routePath
+    .replace(/:provider/g, 'stripe')
+    .replace(/:slug/g, 'missing-slug')
+    .replace(/:id/g, 'aaaaaaaaaaaaaaaaaaaaaaaa');
+}
+
+describe('phase-4 route coverage', () => {
+  it('lists every Express route in forbidden-key or IDOR/auth sweeps', async () => {
+    const routes = listExpressRoutes(app);
+    expect(routes.length).toBeGreaterThan(20);
+    expect(routes).toEqual(expect.arrayContaining([
+      'GET /api/health',
+      'GET /api/auth/me',
+      'GET /api/admin/me',
+      'POST /api/payments/webhook/:provider',
+    ]));
+
+    const idorKeys = [
+      'GET /api/auth/me/leads/:id',
+      'GET /api/auth/me/service-requests/:id',
+      'GET /api/auth/me/work-projects/:id',
+      'POST /api/auth/me/work-projects/:id/messages',
+      'GET /api/auth/me/quotations/:id',
+      'POST /api/auth/me/quotations/:id/approve',
+      'POST /api/auth/me/quotations/:id/reject',
+      'GET /api/auth/me/payments/:id',
+      'GET /api/auth/me/deliverables/:id',
+      'POST /api/auth/me/deliverables/:id/approve',
+      'POST /api/auth/me/deliverables/:id/request-changes',
+      'PATCH /api/auth/me/notifications/:id/read',
+      'GET /api/auth/me/documents/:id/download',
+    ];
+    const meIdRoutes = routes.filter((key) => key.includes('/api/auth/me/') && key.includes(':'));
+    const missingIdor = meIdRoutes.filter((key) => !idorKeys.includes(key));
+    expect(missingIdor).toEqual([]);
+
+    const dummy = 'aaaaaaaaaaaaaaaaaaaaaaaa';
+    const student = await createUser({ email: 'cov@test.com', role: ROLES.USER });
+    const admin = await createUser({ email: 'cov-admin@test.com', role: ROLES.ADMIN });
+    await createProject({ client: student, admin, title: 'Coverage' });
+    const userAgent = await loginAgent('cov@test.com');
+    const adminAgent = await loginAgent('cov-admin@test.com');
+
+    const uncoveredForbidden = [];
+    const uncoveredAuth = [];
+
+    for (const key of routes) {
+      const [method, path] = key.split(' ');
+      const url = instantiatePath(path);
+      const verb = method.toLowerCase();
+
+      if (requiresSessionAuth(key)) {
+        const anon = request(app)[verb](url);
+        const unauth = ['post', 'patch', 'put'].includes(verb)
+          ? await anon.send({})
+          : await anon;
+        if (![401, 403].includes(unauth.status)) {
+          uncoveredAuth.push(`${key} unauth=${unauth.status}`);
+        }
+      }
+
+      if (isNonJsonRoute(key)) continue;
+
+      let sampled;
+      if (requiresSessionAuth(key) && path.startsWith('/api/admin')) {
+        sampled = ['post', 'patch', 'put'].includes(verb)
+          ? await adminAgent[verb](url).send({})
+          : await adminAgent[verb](url);
+      } else if (requiresSessionAuth(key)) {
+        sampled = ['post', 'patch', 'put'].includes(verb)
+          ? await userAgent[verb](url).send({ message: 'hi', token: dummy, reason: 'n' })
+          : await userAgent[verb](url);
+      } else {
+        sampled = ['post', 'patch', 'put'].includes(verb)
+          ? await request(app)[verb](url).send({})
+          : await request(app)[verb](url);
+      }
+
+      if (sampled.body && typeof sampled.body === 'object') {
+        if (containsForbiddenKey(sampled.body)) {
+          uncoveredForbidden.push(`${key} leaked forbidden key status=${sampled.status}`);
+        }
+      } else if (!isNonJsonRoute(key) && sampled.status >= 500) {
+        uncoveredForbidden.push(`${key} server error ${sampled.status}`);
+      }
+    }
+
+    expect(uncoveredAuth).toEqual([]);
+    expect(uncoveredForbidden).toEqual([]);
+  });
+});
+
