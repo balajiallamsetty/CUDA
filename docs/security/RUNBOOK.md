@@ -28,6 +28,12 @@ Local disk on Render is **ephemeral**. `storageService` is swap-ready; choose S3
 2. Rotate `MONGODB_URI` password, `SMTP_PASS`, `PAYMENT_WEBHOOK_SECRET`.
 3. If git history ever contained a secret, rotate it and consider BFG/`git filter-repo` (do not rewrite history without owner approval).
 
+## Login backoff (SEC-013)
+
+Failed logins apply a **progressive delay** keyed by email (in-process memory) plus the existing IP `authLimiter`. Unknown and known emails share the same 401 message. This does **not** hard-lock a victim inbox.
+
+Multi-instance production (more than one Render/API process) must share this state via **Redis or Mongo**; the in-memory map is per process and resets on deploy.
+
 ## Incident basics
 
 1. Disable compromised users (`isActive: false`) — sessions die via `credentialsChangedAt`.

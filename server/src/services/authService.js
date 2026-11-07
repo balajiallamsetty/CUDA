@@ -9,7 +9,7 @@ import { env } from '../config/env.js';
 import { isSmtpConfigured, sendMail } from '../utils/mailer.js';
 import { logger } from '../utils/logger.js';
 import { ROLES, CUSTOMER_TYPES, CUSTOMER_TYPE_VALUES, MIN_PASSWORD_LENGTH } from '@vignak/shared';
-import { assertNotLocked, recordFailedLogin, clearLoginFailures } from '../utils/loginLockout.js';
+import { applyLoginBackoff, recordFailedLogin, clearLoginFailures } from '../utils/loginLockout.js';
 
 const GENERIC_RESET_MESSAGE =
   'If an account exists for that email, password reset instructions have been sent.';
@@ -66,9 +66,7 @@ export async function registerUser(payload, meta = {}) {
 
 export async function loginUser({ email, password }, meta = {}) {
   const normalized = String(email || '').toLowerCase();
-  if (assertNotLocked(normalized)) {
-    throw new AppError('Invalid email or password', 401);
-  }
+  await applyLoginBackoff(normalized);
 
   const user = await User.findOne({ email: normalized }).select('+passwordHash');
   if (!user || !user.isActive) {
