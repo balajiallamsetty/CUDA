@@ -11,6 +11,7 @@ import {
   MESSAGE_VISIBILITY_VALUES,
   QUOTATION_STATUSES,
   SERVICE_SLUG_VALUES,
+  ACTIVITY_VISIBILITY,
 } from '@vignak/shared';
 import { WorkProject } from '../models/WorkProject.js';
 import { Milestone } from '../models/Milestone.js';
@@ -30,7 +31,19 @@ import { writeAuditLog } from './auditService.js';
 import { createNotification } from './notificationService.js';
 import { recalculateWorkProjectProgress } from './progressService.js';
 import { storageService } from './storageService.js';
+import { assertMagicBytes } from '../middleware/upload.js';
 import { getAdminServiceRequest } from './serviceRequestService.js';
+import { stripInternals, toActivityDto, toDocumentDto } from '../utils/dto.js';
+
+function recordActivity({ workProject, actor, type, message, visibility = ACTIVITY_VISIBILITY.INTERNAL }) {
+  return Activity.create({
+    workProject,
+    actor,
+    type,
+    message,
+    visibility,
+  });
+}
 
 function staffProjectScope(user, filter = {}) {
   if (user.role === ROLES.STAFF) {
@@ -116,11 +129,12 @@ export async function convertRequestToWorkProject(requestId, actor, meta = {}) {
 
   await recalculateWorkProjectProgress(project._id);
 
-  await Activity.create({
+  await recordActivity({
     workProject: project._id,
     actor: actor._id,
     type: 'PROJECT_CREATED',
     message: 'Project created from service request',
+    visibility: ACTIVITY_VISIBILITY.CLIENT,
   });
 
   await createNotification({
@@ -179,13 +193,25 @@ export async function getMyWorkProjectBundle(userId, id) {
       .sort({ createdAt: 1 })
       .populate('sender', 'name email role')
       .lean(),
-    Activity.find({ workProject: id }).sort({ createdAt: -1 }).limit(50).lean(),
+    Activity.find({ workProject: id, visibility: ACTIVITY_VISIBILITY.CLIENT })
+      .sort({ createdAt: -1 })
+      .limit(50)
+      .lean(),
     Deliverable.find({ workProject: id, client: userId })
       .sort({ createdAt: -1 })
       .lean(),
     Payment.find({ workProject: id, client: userId }).sort({ createdAt: -1 }).lean(),
   ]);
-  return { project, milestones, tasks, documents, messages, activity, deliverables, payments };
+  return stripInternals({
+    project,
+    milestones,
+    tasks,
+    documents: documents.map(toDocumentDto),
+    messages,
+    activity: activity.map(toActivityDto),
+    deliverables,
+    payments,
+  });
 }
 
 export async function listAdminWorkProjects(query, user) {
@@ -232,14 +258,21 @@ export async function getAdminWorkProjectBundle(id, user) {
   const [milestones, tasks, documents, messages, activity] = await Promise.all([
     Milestone.find({ workProject: id }).sort({ order: 1 }).lean(),
     Task.find({ workProject: id }).sort({ createdAt: -1 }).populate('assignee', 'name email').lean(),
-    Document.find({ workProject: id, archived: false }).sort({ createdAt: -1 }).lean(),
+    Document.find({ workProject: id, archived: false }).select('-storageKey').sort({ createdAt: -1 }).lean(),
     Message.find({ workProject: id })
       .sort({ createdAt: 1 })
       .populate('sender', 'name email role')
       .lean(),
     Activity.find({ workProject: id }).sort({ createdAt: -1 }).limit(80).lean(),
   ]);
-  return { project, milestones, tasks, documents, messages, activity };
+  return stripInternals({
+    project,
+    milestones,
+    tasks,
+    documents: documents.map(toDocumentDto),
+    messages,
+    activity: activity.map(toActivityDto),
+  });
 }
 
 export async function updateAdminWorkProject(id, payload, user, meta = {}) {
@@ -299,11 +332,12 @@ export async function upsertMilestone(projectId, payload, user, meta = {}) {
     });
   }
   await recalculateWorkProjectProgress(projectId);
-  await Activity.create({
+  await recordActivity({
     workProject: projectId,
     actor: user._id,
     type: 'MILESTONE_UPDATED',
-    message: `Milestone “${milestone.title}” updated`,
+    message: 'A milestone was updated',
+    visibility: ACTIVITY_VISIBILITY.CLIENT,
   });
   const project = await WorkProject.findById(projectId);
   await createNotification({
@@ -352,11 +386,19 @@ export async function upsertTask(projectId, payload, user, meta = {}) {
       dueDate: payload.dueDate,
     });
   }
-  await Activity.create({
+  const activityVisibility =
+    task.visibility === TASK_VISIBILITY.CLIENT
+      ? ACTIVITY_VISIBILITY.CLIENT
+      : ACTIVITY_VISIBILITY.INTERNAL;
+  await recordActivity({
     workProject: projectId,
     actor: user._id,
     type: 'TASK_UPDATED',
-    message: `Task “${task.title}” updated`,
+    message:
+      activityVisibility === ACTIVITY_VISIBILITY.CLIENT
+        ? 'A task was updated'
+        : 'Internal task updated',
+    visibility: activityVisibility,
   });
   if (task.visibility === TASK_VISIBILITY.CLIENT) {
     const project = await WorkProject.findById(projectId);
@@ -413,7 +455,7 @@ export async function addProjectMessage({ projectId, user, body, asStaff, visibi
     readBy: [user._id],
   });
 
-  await Activity.create({
+  await recordActivity({
     workProject: projectId,
     actor: user._id,
     type: 'NEW_MESSAGE',
@@ -421,6 +463,10 @@ export async function addProjectMessage({ projectId, user, body, asStaff, visibi
       resolvedVisibility === MESSAGE_VISIBILITY.INTERNAL
         ? 'Internal note added'
         : 'New project message',
+    visibility:
+      resolvedVisibility === MESSAGE_VISIBILITY.INTERNAL
+        ? ACTIVITY_VISIBILITY.INTERNAL
+        : ACTIVITY_VISIBILITY.CLIENT,
   });
 
   if (resolvedVisibility === MESSAGE_VISIBILITY.CLIENT) {
@@ -452,6 +498,7 @@ export async function uploadProjectDocument({
 }) {
   await getAdminWorkProject(projectId, user);
   if (!file?.buffer) throw new AppError('File required', 400);
+  assertMagicBytes(file);
 
   const saved = await storageService.saveBuffer({
     buffer: file.buffer,
@@ -485,11 +532,12 @@ export async function uploadProjectDocument({
     });
   }
 
-  await Activity.create({
+  await recordActivity({
     workProject: projectId,
     actor: user._id,
     type: 'NEW_DOCUMENT',
-    message: `Document uploaded: ${doc.title}`,
+    message: doc.clientVisible ? 'A document was uploaded' : 'Internal document uploaded',
+    visibility: doc.clientVisible ? ACTIVITY_VISIBILITY.CLIENT : ACTIVITY_VISIBILITY.INTERNAL,
   });
 
   await writeAuditLog({
@@ -502,7 +550,7 @@ export async function uploadProjectDocument({
     userAgent: meta.userAgent,
   });
 
-  return doc;
+  return toDocumentDto(doc);
 }
 
 export async function getDocumentForDownload(docId, user) {
