@@ -159,6 +159,11 @@ export const TASK_VISIBILITY = Object.freeze({
 
 export const TASK_VISIBILITY_VALUES = Object.freeze(Object.values(TASK_VISIBILITY));
 
+export const ACTIVITY_VISIBILITY = TASK_VISIBILITY;
+export const ACTIVITY_VISIBILITY_VALUES = TASK_VISIBILITY_VALUES;
+
+export const MIN_PASSWORD_LENGTH = 12;
+
 export const NOTIFICATION_TYPES = Object.freeze({
   NEW_REQUEST: 'NEW_REQUEST',
   REQUEST_STATUS: 'REQUEST_STATUS',

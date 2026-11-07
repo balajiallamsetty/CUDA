@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { CUSTOMER_TYPE_VALUES, CUSTOMER_TYPE_LABELS, CUSTOMER_TYPES, SERVICE_SLUGS } from '@vignak/shared';
+import { CUSTOMER_TYPE_VALUES, CUSTOMER_TYPE_LABELS, CUSTOMER_TYPES, SERVICE_SLUGS, MIN_PASSWORD_LENGTH } from '@vignak/shared';
 import Button from '../components/ui/Button';
 import { Input, Select } from '../components/ui/Field';
 import Logo from '../components/brand/Logo';
@@ -22,7 +22,7 @@ const initial = {
 };
 
 const PASSWORD_RULES = [
-  { id: 'length', label: 'At least 8 characters', test: (p) => p.length >= 8 },
+  { id: 'length', label: `At least ${MIN_PASSWORD_LENGTH} characters`, test: (p) => p.length >= MIN_PASSWORD_LENGTH },
   { id: 'upper', label: 'One uppercase letter (A–Z)', test: (p) => /[A-Z]/.test(p) },
   { id: 'lower', label: 'One lowercase letter (a–z)', test: (p) => /[a-z]/.test(p) },
   { id: 'number', label: 'One number (0–9)', test: (p) => /[0-9]/.test(p) },
@@ -61,7 +61,7 @@ export default function RegisterPage() {
       return;
     }
     if (!passwordMeetsPolicy(form.password)) {
-      push('Password must be at least 8 characters and include uppercase, lowercase, a number, and a special character.', 'error');
+      push(`Password must be at least ${MIN_PASSWORD_LENGTH} characters and include uppercase, lowercase, a number, and a special character.`, 'error');
       return;
     }
     setSubmitting(true);

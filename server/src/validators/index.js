@@ -18,6 +18,7 @@ import {
   TASK_VISIBILITY_VALUES,
   SERVICE_SLUG_VALUES,
   CUSTOMER_TYPE_VALUES,
+  MIN_PASSWORD_LENGTH,
   MESSAGE_VISIBILITY_VALUES,
   QUOTATION_STATUS_VALUES,
   PAYMENT_STATUS_VALUES,
@@ -56,8 +57,8 @@ export const registerValidators = [
   body('name').trim().notEmpty().withMessage('Name is required').isLength({ max: 120 }),
   body('email').trim().isEmail().withMessage('Valid email is required').normalizeEmail(),
   body('password')
-    .isLength({ min: 8, max: 128 })
-    .withMessage('Password must be at least 8 characters')
+    .isLength({ min: MIN_PASSWORD_LENGTH, max: 128 })
+    .withMessage(`Password must be at least ${MIN_PASSWORD_LENGTH} characters`)
     .matches(/[A-Z]/)
     .withMessage('Password must include an uppercase letter')
     .matches(/[a-z]/)
@@ -106,15 +107,15 @@ export const forgotPasswordValidators = [
 export const resetPasswordValidators = [
   body('token').trim().notEmpty().withMessage('Token is required'),
   body('password')
-    .isLength({ min: 12, max: 128 })
-    .withMessage('Password must be at least 12 characters'),
+    .isLength({ min: MIN_PASSWORD_LENGTH, max: 128 })
+    .withMessage(`Password must be at least ${MIN_PASSWORD_LENGTH} characters`),
 ];
 
 export const changePasswordValidators = [
   body('currentPassword').notEmpty().withMessage('Current password is required'),
   body('newPassword')
-    .isLength({ min: 12, max: 128 })
-    .withMessage('New password must be at least 12 characters'),
+    .isLength({ min: MIN_PASSWORD_LENGTH, max: 128 })
+    .withMessage(`New password must be at least ${MIN_PASSWORD_LENGTH} characters`),
 ];
 
 export const talkRegisterValidators = [
@@ -181,7 +182,7 @@ export const leadNoteValidators = [
 export const userCreateValidators = [
   body('name').trim().notEmpty().withMessage('Name is required').isLength({ max: 120 }),
   body('email').trim().isEmail().withMessage('Valid email is required').normalizeEmail(),
-  body('password').isLength({ min: 12, max: 128 }).withMessage('Password must be at least 12 characters'),
+  body('password').isLength({ min: MIN_PASSWORD_LENGTH, max: 128 }).withMessage(`Password must be at least ${MIN_PASSWORD_LENGTH} characters`),
   body('role').isIn(ROLE_VALUES).withMessage('Invalid role'),
 ];
 
