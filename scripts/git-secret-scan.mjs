@@ -10,9 +10,9 @@ const patterns = [
 
 let log = '';
 try {
-  log = execSync('git log -p --all --max-count=200', {
+  log = execSync('git log -p --all', {
     encoding: 'utf8',
-    maxBuffer: 20 * 1024 * 1024,
+    maxBuffer: 100 * 1024 * 1024,
   });
 } catch (err) {
   console.error('git log failed', err.message);
@@ -30,6 +30,6 @@ for (const re of patterns) {
 }
 
 if (!hits) {
-  console.log('No high-confidence secret patterns in last 200 commits of git log -p.');
+  console.log('No high-confidence secret patterns in full git log -p --all.');
 }
 process.exit(0);
