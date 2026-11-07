@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MILESTONE_STATUS_VALUES, TASK_STATUS_VALUES, TASK_PRIORITY_VALUES, TASK_VISIBILITY_VALUES } from '@vignak/shared';
 import * as api from '../../services/api';
@@ -23,7 +23,7 @@ export default function AdminWorkProjectDetailPage() {
   const [paymentAmount, setPaymentAmount] = useState('');
   const [deliverables, setDeliverables] = useState([]);
 
-  function load() {
+  const load = useCallback(() => {
     setLoading(true);
     Promise.all([
       api.getAdminWorkProject(id),
@@ -35,9 +35,9 @@ export default function AdminWorkProjectDetailPage() {
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
-  }
+  }, [id]);
 
-  useEffect(() => { load(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); }, [load]);
 
   async function updateMilestone(milestone, status) {
     try {

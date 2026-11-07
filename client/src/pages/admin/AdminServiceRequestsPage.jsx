@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SERVICE_REQUEST_STATUS_VALUES, SERVICE_REQUEST_STATUS_LABELS, PA_DOMAIN_LABELS, SERVICE_SLUG_VALUES } from '@vignak/shared';
 import * as api from '../../services/api';
@@ -17,7 +17,7 @@ export default function AdminServiceRequestsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  function load() {
+  const load = useCallback(() => {
     setLoading(true);
     const params = {};
     if (status) params.status = status;
@@ -26,9 +26,9 @@ export default function AdminServiceRequestsPage() {
       .then((res) => setItems(res.data || []))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
-  }
+  }, [status, serviceSlug]);
 
-  useEffect(() => { load(); }, [status, serviceSlug]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); }, [load]);
 
   const columns = [
     { key: 'title', label: 'Title', render: (row) => row.title },

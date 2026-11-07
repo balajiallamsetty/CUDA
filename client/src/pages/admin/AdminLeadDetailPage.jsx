@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { LEAD_STATUS_VALUES } from '@vignak/shared';
 import * as api from '../../services/api';
@@ -21,7 +21,7 @@ export default function AdminLeadDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  function load() {
+  const load = useCallback(() => {
     setLoading(true);
     Promise.all([
       api.getAdminLead(id),
@@ -35,9 +35,9 @@ export default function AdminLeadDetailPage() {
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
-  }
+  }, [id]);
 
-  useEffect(() => { load(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); }, [load]);
 
   async function saveStatus() {
     try {

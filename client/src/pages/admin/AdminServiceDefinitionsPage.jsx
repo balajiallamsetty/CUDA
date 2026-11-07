@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import * as api from '../../services/api';
 import { Loading } from '../../components/ui/Loading';
@@ -16,18 +16,40 @@ export default function AdminServiceDefinitionsPage() {
   const [error, setError] = useState('');
   const [form, setForm] = useState(null);
 
-  function load() {
+  const load = useCallback(() => {
     setLoading(true);
     api.getAdminServiceDefinitions()
       .then((res) => {
-        setItems(res.data || []);
-        if (!selected && res.data?.[0]) select(res.data[0]);
+        const data = res.data || [];
+        setItems(data);
+        setSelected((prev) => prev || data[0] || null);
+        setForm((prev) => {
+          if (prev) return prev;
+          const item = data[0];
+          if (!item) return prev;
+          return {
+            title: item.title || '',
+            summary: item.summary || '',
+            category: item.category || '',
+            ctaLabel: item.ctaLabel || '',
+            order: item.order ?? 0,
+            active: Boolean(item.active),
+            public: Boolean(item.public),
+            requiresQuotation: Boolean(item.workflowConfig?.requiresQuotation),
+            milestonesText: (item.workflowConfig?.milestones || [])
+              .map((m) => `${m.title}|${m.weight}|${m.stage || ''}`)
+              .join('\n'),
+            fieldsText: (item.workflowConfig?.requestFields || [])
+              .map((f) => `${f.key}|${f.label}|${f.type}|${f.required ? '1' : '0'}`)
+              .join('\n'),
+          };
+        });
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
-  }
+  }, []);
 
-  useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); }, [load]);
 
   function select(item) {
     setSelected(item);

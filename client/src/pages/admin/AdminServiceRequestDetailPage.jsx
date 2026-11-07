@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   SERVICE_REQUEST_STATUS_VALUES,
@@ -25,7 +25,7 @@ export default function AdminServiceRequestDetailPage() {
   const [error, setError] = useState('');
   const [quoteForm, setQuoteForm] = useState({ description: 'Service delivery', amount: '10000' });
 
-  function load() {
+  const load = useCallback(() => {
     setLoading(true);
     Promise.all([
       api.getAdminServiceRequest(id),
@@ -39,9 +39,9 @@ export default function AdminServiceRequestDetailPage() {
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
-  }
+  }, [id]);
 
-  useEffect(() => { load(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); }, [load]);
 
   async function save() {
     try {

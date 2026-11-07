@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import * as api from '../../services/api';
 import DataTable from '../../components/ui/DataTable';
@@ -19,7 +19,7 @@ export default function AdminInquiriesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  function load(nextPage = page) {
+  const load = useCallback((nextPage = 1) => {
     setLoading(true);
     const params = { page: String(nextPage), limit: '20' };
     if (status) params.status = status;
@@ -27,9 +27,12 @@ export default function AdminInquiriesPage() {
       .then((res) => { setRows(res.data); setMeta(res.meta); })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
-  }
+  }, [status]);
 
-  useEffect(() => { load(1); setPage(1); }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    setPage(1);
+    load(1);
+  }, [status, load]);
 
   return (
     <div>

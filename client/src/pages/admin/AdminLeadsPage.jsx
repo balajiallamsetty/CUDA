@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LEAD_STATUS_VALUES, LEAD_SERVICE_VALUES } from '@vignak/shared';
 import * as api from '../../services/api';
@@ -21,12 +21,14 @@ export default function AdminLeadsPage() {
   const [service, setService] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const qRef = useRef(q);
+  qRef.current = q;
 
-  function load(nextPage = page) {
+  const load = useCallback((nextPage = 1) => {
     setLoading(true);
     setError('');
     const params = { page: String(nextPage), limit: '20' };
-    if (q) params.q = q;
+    if (qRef.current) params.q = qRef.current;
     if (status) params.status = status;
     if (service) params.service = service;
     api.getAdminLeads(params)
@@ -36,9 +38,12 @@ export default function AdminLeadsPage() {
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
-  }
+  }, [status, service]);
 
-  useEffect(() => { load(1); setPage(1); }, [status, service]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    setPage(1);
+    load(1);
+  }, [status, service, load]);
 
   const columns = [
     { key: 'name', label: 'Name' },

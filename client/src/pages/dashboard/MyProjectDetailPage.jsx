@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { WORK_PROJECT_STATUS_LABELS, PA_DOMAIN_LABELS } from '@vignak/shared';
 import * as api from '../../services/api';
@@ -23,15 +23,15 @@ export default function MyProjectDetailPage() {
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
 
-  function load() {
+  const load = useCallback(() => {
     setLoading(true);
     api.getMyWorkProject(id)
       .then((res) => setBundle(res.data))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
-  }
+  }, [id]);
 
-  useEffect(() => { load(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); }, [load]);
 
   async function sendMessage(e) {
     e.preventDefault();
