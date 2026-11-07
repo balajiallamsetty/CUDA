@@ -1,6 +1,6 @@
 import dotenv from 'dotenv';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 import { connectDatabase } from '../config/db.js';
 import { User } from '../models/User.js';
 import { ROLES } from '@vignak/shared';
@@ -9,12 +9,16 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
+export function shouldRefuseProductionSeed(env = process.env) {
+  return env.NODE_ENV === 'production' && env.SEED_CONFIRM !== 'true';
+}
+
 async function seedAdmin() {
   const email = process.env.ADMIN_EMAIL;
   const password = process.env.ADMIN_PASSWORD;
   const name = process.env.ADMIN_NAME || 'Vignak Admin';
 
-  if (process.env.NODE_ENV === 'production' && process.env.SEED_CONFIRM !== 'true') {
+  if (shouldRefuseProductionSeed()) {
     console.error('Refusing to seed in production without SEED_CONFIRM=true');
     process.exit(1);
   }
@@ -48,7 +52,12 @@ async function seedAdmin() {
   process.exit(0);
 }
 
-seedAdmin().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+const isDirectRun = Boolean(
+  process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href,
+);
+if (isDirectRun) {
+  seedAdmin().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

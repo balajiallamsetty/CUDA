@@ -1,4 +1,5 @@
 import { Notification } from '../models/Notification.js';
+import { AppError } from '../middleware/errorHandler.js';
 
 export async function createNotification({
   userId,
@@ -28,11 +29,13 @@ export async function listNotifications(userId, { unreadOnly = false } = {}) {
 }
 
 export async function markNotificationRead(userId, id) {
-  return Notification.findOneAndUpdate(
+  const item = await Notification.findOneAndUpdate(
     { _id: id, user: userId },
     { readAt: new Date() },
     { new: true },
   );
+  if (!item) throw new AppError('Notification not found', 404);
+  return item;
 }
 
 export async function markAllNotificationsRead(userId) {
