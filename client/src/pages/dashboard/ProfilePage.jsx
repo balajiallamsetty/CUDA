@@ -26,13 +26,13 @@ export default function ProfilePage() {
     const hash = location.hash.replace(/^#/, '');
     const token = new URLSearchParams(hash).get('verify');
     if (!token) return;
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
     api.confirmEmailVerification(token)
       .then(async () => {
         await refresh();
         push('Email verified.', 'success');
-        if (typeof window !== 'undefined') {
-          window.history.replaceState(null, '', window.location.pathname + window.location.search);
-        }
       })
       .catch((err) => push(err.message || 'Verification failed', 'error'));
   }, [location.hash, push, refresh]);

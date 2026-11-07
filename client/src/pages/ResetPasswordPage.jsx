@@ -23,6 +23,9 @@ export default function ResetPasswordPage() {
 
   useEffect(() => {
     setToken(tokenFromHash());
+    if (typeof window !== 'undefined' && window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
   }, []);
 
   async function onSubmit(e) {
