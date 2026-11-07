@@ -110,7 +110,11 @@ export async function downloadMyDocument(req, res, next) {
       req.params.id,
       req.user,
     );
-    res.download(absolutePath, doc.originalName);
+    const safeName = String(doc.originalName || 'download').replace(/["\r\n]/g, '_');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Type', 'application/octet-stream');
+    res.setHeader('Content-Disposition', `attachment; filename="${safeName}"`);
+    res.download(absolutePath, safeName);
   } catch (err) {
     next(err);
   }
@@ -129,6 +133,7 @@ export async function confirmVerifyEmail(req, res, next) {
   try {
     const result = await emailVerificationService.confirmEmailVerification(
       req.body.token,
+      req.user._id,
       metaFrom(req),
     );
     res.json({

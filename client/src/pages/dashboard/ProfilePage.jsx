@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import * as api from '../../services/api';
 import Button from '../../components/ui/Button';
 import { Input, Select } from '../../components/ui/Field';
@@ -11,7 +11,7 @@ import { CUSTOMER_TYPE_VALUES, CUSTOMER_TYPE_LABELS, CUSTOMER_TYPES } from '@vig
 export default function ProfilePage() {
   const { user, refresh } = useAuth();
   const { push } = useToast();
-  const [params] = useSearchParams();
+  const location = useLocation();
   const [form, setForm] = useState({
     name: user?.name || '',
     phone: user?.phone || '',
@@ -23,15 +23,19 @@ export default function ProfilePage() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    const token = params.get('verify');
+    const hash = location.hash.replace(/^#/, '');
+    const token = new URLSearchParams(hash).get('verify');
     if (!token) return;
     api.confirmEmailVerification(token)
       .then(async () => {
         await refresh();
         push('Email verified.', 'success');
+        if (typeof window !== 'undefined') {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
       })
       .catch((err) => push(err.message || 'Verification failed', 'error'));
-  }, [params, push, refresh]);
+  }, [location.hash, push, refresh]);
 
   function onChange(e) {
     const { name, value } = e.target;

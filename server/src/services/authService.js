@@ -1,13 +1,15 @@
 import crypto from 'crypto';
 import { User } from '../models/User.js';
 import { PasswordResetToken } from '../models/PasswordResetToken.js';
+import { EmailVerificationToken } from '../models/EmailVerificationToken.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { writeAuditLog } from './auditService.js';
 import { clearAuthCookie, setAuthCookie, signToken } from '../middleware/auth.js';
 import { env } from '../config/env.js';
 import { isSmtpConfigured, sendMail } from '../utils/mailer.js';
 import { logger } from '../utils/logger.js';
-import { ROLES, CUSTOMER_TYPES, CUSTOMER_TYPE_VALUES } from '@vignak/shared';
+import { ROLES, CUSTOMER_TYPES, CUSTOMER_TYPE_VALUES, MIN_PASSWORD_LENGTH } from '@vignak/shared';
+import { assertNotLocked, recordFailedLogin, clearLoginFailures } from '../utils/loginLockout.js';
 
 const GENERIC_RESET_MESSAGE =
   'If an account exists for that email, password reset instructions have been sent.';
@@ -20,8 +22,8 @@ export async function registerUser(payload, meta = {}) {
   if (!name || !email || !password) {
     throw new AppError('Name, email and password are required', 400);
   }
-  if (password.length < 12) {
-    throw new AppError('Password must be at least 12 characters', 400);
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    throw new AppError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters`, 400);
   }
   if (payload.passwordConfirm && payload.passwordConfirm !== password) {
     throw new AppError('Passwords do not match', 400);
@@ -63,9 +65,15 @@ export async function registerUser(payload, meta = {}) {
 }
 
 export async function loginUser({ email, password }, meta = {}) {
-  const user = await User.findOne({ email: email.toLowerCase() }).select('+passwordHash');
+  const normalized = String(email || '').toLowerCase();
+  if (assertNotLocked(normalized)) {
+    throw new AppError('Invalid email or password', 401);
+  }
+
+  const user = await User.findOne({ email: normalized }).select('+passwordHash');
   if (!user || !user.isActive) {
-    logger.warn('login_failed', { email, reason: 'unknown_user' });
+    recordFailedLogin(normalized);
+    logger.warn('login_failed', { reason: 'unknown_user' });
     await writeAuditLog({
       action: 'AUTH_LOGIN_FAILED',
       actorEmail: email,
@@ -78,7 +86,8 @@ export async function loginUser({ email, password }, meta = {}) {
 
   const match = await user.comparePassword(password);
   if (!match) {
-    logger.warn('login_failed', { email: user.email, reason: 'bad_password' });
+    recordFailedLogin(normalized);
+    logger.warn('login_failed', { reason: 'bad_password' });
     await writeAuditLog({
       action: 'AUTH_LOGIN_FAILED',
       actor: user._id,
@@ -90,6 +99,7 @@ export async function loginUser({ email, password }, meta = {}) {
     throw new AppError('Invalid email or password', 401);
   }
 
+  clearLoginFailures(normalized);
   user.lastLoginAt = new Date();
   await user.save();
 
@@ -167,7 +177,7 @@ export async function requestPasswordReset(email, meta = {}) {
     await PasswordResetToken.deleteMany({ user: user._id, usedAt: null });
     await PasswordResetToken.create({ user: user._id, tokenHash, expiresAt });
 
-    const resetUrl = `${env.clientUrl}/admin/reset-password?token=${rawToken}`;
+    const resetUrl = `${env.clientUrl}/reset-password#token=${rawToken}`;
     await sendPasswordResetEmail(user.email, resetUrl);
 
     await writeAuditLog({
@@ -193,7 +203,7 @@ export async function requestPasswordReset(email, meta = {}) {
 }
 
 export async function resetPasswordWithToken({ token, password }, meta = {}) {
-  if (!token || !password || password.length < 12) {
+  if (!token || !password || password.length < MIN_PASSWORD_LENGTH) {
     throw new AppError('Invalid reset request', 400);
   }
 
@@ -220,6 +230,7 @@ export async function resetPasswordWithToken({ token, password }, meta = {}) {
   record.usedAt = new Date();
   await record.save();
   await PasswordResetToken.deleteMany({ user: user._id, usedAt: null });
+  await EmailVerificationToken.deleteMany({ user: user._id, usedAt: null });
 
   await writeAuditLog({
     action: 'AUTH_PASSWORD_RESET',
@@ -244,13 +255,15 @@ export async function changePassword(userId, { currentPassword, newPassword }, m
     throw new AppError('Current password is incorrect', 400);
   }
 
-  if (!newPassword || newPassword.length < 12) {
-    throw new AppError('New password must be at least 12 characters', 400);
+  if (!newPassword || newPassword.length < MIN_PASSWORD_LENGTH) {
+    throw new AppError(`New password must be at least ${MIN_PASSWORD_LENGTH} characters`, 400);
   }
 
   user.passwordHash = await User.hashPassword(newPassword);
   user.passwordChangedAt = new Date();
   await user.save();
+  await PasswordResetToken.deleteMany({ user: user._id, usedAt: null });
+  await EmailVerificationToken.deleteMany({ user: user._id, usedAt: null });
 
   await writeAuditLog({
     action: 'AUTH_PASSWORD_CHANGED',

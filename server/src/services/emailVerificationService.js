@@ -19,7 +19,7 @@ export async function requestEmailVerification(user, meta = {}) {
     expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
   });
 
-  const link = `${env.clientUrl}/dashboard/profile?verify=${raw}`;
+  const link = `${env.clientUrl}/dashboard/profile#verify=${raw}`;
 
   if (env.isProd && !isSmtpConfigured()) {
     return { message: 'If SMTP is configured, a verification email will be sent.' };
@@ -43,7 +43,7 @@ export async function requestEmailVerification(user, meta = {}) {
   return { message: 'Verification email sent if mail delivery is available.' };
 }
 
-export async function confirmEmailVerification(token, meta = {}) {
+export async function confirmEmailVerification(token, sessionUserId, meta = {}) {
   if (!token) throw new AppError('Token is required', 400);
   const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
   const record = await EmailVerificationToken.findOne({
@@ -52,6 +52,9 @@ export async function confirmEmailVerification(token, meta = {}) {
     expiresAt: { $gt: new Date() },
   });
   if (!record) throw new AppError('Invalid or expired verification token', 400);
+  if (String(record.user) !== String(sessionUserId)) {
+    throw new AppError('Invalid or expired verification token', 400);
+  }
 
   const user = await User.findById(record.user);
   if (!user) throw new AppError('User not found', 404);

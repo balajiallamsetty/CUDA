@@ -1,24 +1,39 @@
-import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import Button from '../components/ui/Button';
 import Container from '../components/layout/Container';
 import { Input } from '../components/ui/Field';
 import { useToast } from '../components/ui/Toast';
 import * as api from '../services/api';
+import PageMeta from '../components/common/PageMeta';
+import { MIN_PASSWORD_LENGTH } from '@vignak/shared';
+
+function tokenFromHash() {
+  if (typeof window === 'undefined') return '';
+  const hash = window.location.hash.replace(/^#/, '');
+  const params = new URLSearchParams(hash);
+  return params.get('token') || '';
+}
 
 export default function ResetPasswordPage() {
-  const [params] = useSearchParams();
   const navigate = useNavigate();
   const { push } = useToast();
   const [password, setPassword] = useState('');
-  const token = params.get('token') || '';
+  const [token, setToken] = useState('');
+
+  useEffect(() => {
+    setToken(tokenFromHash());
+  }, []);
 
   async function onSubmit(e) {
     e.preventDefault();
     try {
       await api.resetPassword({ token, password });
+      if (typeof window !== 'undefined') {
+        window.history.replaceState(null, '', window.location.pathname);
+      }
       push('Password updated. Please sign in.', 'success');
-      navigate('/admin/login');
+      navigate('/login');
     } catch (err) {
       push(err.message, 'error');
     }
@@ -26,14 +41,22 @@ export default function ResetPasswordPage() {
 
   return (
     <Container narrow>
+      <PageMeta title="Reset password" path="/reset-password" />
       <div style={{ padding: '4rem 0' }}>
         <h1>Reset password</h1>
         <form className="stack" onSubmit={onSubmit}>
-          <Input label="New password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <Input
+            label={`New password (min ${MIN_PASSWORD_LENGTH} characters)`}
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            minLength={MIN_PASSWORD_LENGTH}
+          />
           <Button type="submit" disabled={!token}>Update password</Button>
         </form>
         {!token && <p>Missing reset token.</p>}
-        <p style={{ marginTop: '1rem' }}><Link to="/admin/login">Back to login</Link></p>
+        <p style={{ marginTop: '1rem' }}><Link to="/login">Back to login</Link></p>
       </div>
     </Container>
   );
