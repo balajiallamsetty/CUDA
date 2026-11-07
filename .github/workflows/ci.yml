@@ -11,9 +11,11 @@ jobs:
     timeout-minutes: 25
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '20'
           cache: npm
@@ -41,22 +43,14 @@ jobs:
         run: node scripts/git-secret-scan.mjs
 
       - name: Gitleaks (full history)
-        continue-on-error: true
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Semgrep OWASP
-        continue-on-error: true
         run: |
-          set +e
-          python3 -m pip install --user semgrep >/tmp/semgrep-install.log 2>&1
+          python3 -m pip install --user semgrep
           export PATH="$HOME/.local/bin:$PATH"
-          if ! command -v semgrep >/dev/null 2>&1; then
-            echo "Semgrep install failed; eslint-plugin-security is the local gate. See /tmp/semgrep-install.log"
-            exit 0
-          fi
-          set -e
           semgrep --config p/owasp-top-ten --exclude node_modules --error
 
       - name: Dependency audit (runtime high+)
@@ -68,3 +62,6 @@ jobs:
 
       - name: E2E
         run: npm run test:e2e
+        env:
+          CI: true
+          PLAYWRIGHT_PORT: '5174'
