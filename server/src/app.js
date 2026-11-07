@@ -4,8 +4,11 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
 import { env } from './config/env.js';
+import crypto from 'crypto';
 import { globalLimiter } from './middleware/rateLimiters.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { csrfOriginGuard } from './middleware/csrfOrigin.js';
+import { mongoSanitize } from './middleware/mongoSanitize.js';
 import healthRoutes from './routes/healthRoutes.js';
 import readyRoutes from './routes/readyRoutes.js';
 import leadRoutes from './routes/leadRoutes.js';
@@ -20,7 +23,13 @@ import { openApiSpec } from './config/openapi.js';
 export function createApp() {
   const app = express();
 
-  app.set('trust proxy', 1);
+  app.set('trust proxy', env.trustProxyHops);
+  app.use((req, res, next) => {
+    req.id = crypto.randomUUID();
+    res.setHeader('X-Request-Id', req.id);
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    next();
+  });
   app.use(
     helmet({
       referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
@@ -44,20 +53,26 @@ export function createApp() {
   );
   app.use(
     cors({
-      origin: env.clientUrl,
+      origin(origin, callback) {
+        if (!origin) return callback(null, true);
+        if (env.clientOrigins.includes(origin)) return callback(null, true);
+        return callback(null, false);
+      },
       credentials: true,
     }),
   );
+  app.use('/api/payments', express.raw({ type: 'application/json', limit: '100kb' }), paymentRoutes);
   app.use(express.json({ limit: '100kb' }));
-  app.use(express.urlencoded({ extended: false }));
   app.use(cookieParser());
+  app.use(mongoSanitize);
+  app.use(csrfOriginGuard);
   app.use(globalLimiter);
 
   if (!env.isTest) {
     app.use(morgan(env.isProd ? 'combined' : 'dev'));
   }
 
-  if (!env.isProd) {
+  if (env.isDev) {
     app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
   }
 
@@ -76,7 +91,6 @@ export function createApp() {
   app.use('/api/contact', contactRoutes);
   app.use('/api/auth', authRoutes);
   app.use('/api/admin', adminRoutes);
-  app.use('/api/payments', paymentRoutes);
   app.use('/api', publicContentRoutes);
 
   app.use(notFoundHandler);

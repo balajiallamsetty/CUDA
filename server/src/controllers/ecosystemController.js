@@ -158,7 +158,7 @@ export async function getMyPayment(req, res, next) {
 
 export async function paymentWebhook(req, res, next) {
   try {
-    const raw = typeof req.body === 'string' ? req.body : JSON.stringify(req.body || {});
+    const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.from(String(req.body || ''), 'utf8');
     const result = await paymentService.handlePaymentWebhook(
       req.params.provider,
       raw,

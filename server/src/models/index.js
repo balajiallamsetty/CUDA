@@ -22,3 +22,4 @@ export { Activity } from './Activity.js';
 export { Quotation } from './Quotation.js';
 export { Payment } from './Payment.js';
 export { Deliverable } from './Deliverable.js';
+export { WebhookEvent } from './WebhookEvent.js';

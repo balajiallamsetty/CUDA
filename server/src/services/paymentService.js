@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { PAYMENT_STATUSES, PAYMENT_STATUS_VALUES, ROLES } from '@vignak/shared';
 import { Payment } from '../models/Payment.js';
+import { WebhookEvent } from '../models/WebhookEvent.js';
 import { WorkProject } from '../models/WorkProject.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { parsePagination, buildMeta } from '../utils/pagination.js';
@@ -114,23 +115,37 @@ export async function handlePaymentWebhook(provider, rawBody, signatureHeader) {
     throw new AppError('Unknown payment provider', 400);
   }
 
-  const expected = crypto.createHmac('sha256', secret).update(rawBody).digest('hex');
-  const provided = String(signatureHeader || '').replace(/^sha256=/, '');
-  const a = Buffer.from(expected);
-  const b = Buffer.from(provided);
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+  const raw = Buffer.isBuffer(rawBody) ? rawBody : Buffer.from(String(rawBody || ''), 'utf8');
+  const expected = crypto.createHmac('sha256', secret).update(raw).digest();
+  const providedHex = String(signatureHeader || '').replace(/^sha256=/, '');
+  let provided;
+  try {
+    provided = Buffer.from(providedHex, 'hex');
+  } catch {
+    throw new AppError('Invalid webhook signature', 401);
+  }
+  if (!provided.length || provided.length !== expected.length || !crypto.timingSafeEqual(provided, expected)) {
     throw new AppError('Invalid webhook signature', 401);
   }
 
   let event;
   try {
-    event = typeof rawBody === 'string' ? JSON.parse(rawBody) : rawBody;
+    event = JSON.parse(raw.toString('utf8'));
   } catch {
     throw new AppError('Invalid webhook payload', 400);
   }
 
   const providerRef = event?.id || event?.providerRef;
   if (!providerRef) throw new AppError('Missing provider reference', 400);
+
+  try {
+    await WebhookEvent.create({ provider: configured, providerRef: String(providerRef) });
+  } catch (err) {
+    if (err?.code === 11000) {
+      return { accepted: true, duplicate: true };
+    }
+    throw err;
+  }
 
   const payment = await Payment.findOne({ providerRef: String(providerRef) });
   if (!payment) {
