@@ -1,11 +1,11 @@
 export const openApiSpec = {
   openapi: '3.0.3',
   info: {
-    title: 'Vignak Solutions API',
+    title: 'CUDA Solutions API',
     version: '2.0.0',
     description: 'Phase 2 business operating API',
   },
-  servers: [{ url: 'http://localhost:5000' }],
+  servers: [{ url: 'http://127.0.0.1:5000' }],
   paths: {
     '/api/health': {
       get: { summary: 'Health check', responses: { 200: { description: 'OK' } } },

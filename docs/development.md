@@ -1,34 +1,46 @@
-# Development (Phase 3)
+# Development
+
+## Branch and commit
+
+- Default hardening line: `hardening/production-ready`.
+- UI/docs work: `ui-docs-polish`.
+- Commits: `feat:`, `fix:`, `fix(ui):`, `style(ui):`, `docs:`, `test(ui):`, `test:`. Do not rewrite history. Do not push unless asked.
+
+## Setup
 
 ```bash
-npm install
+npm ci
 Copy-Item .env.example server/.env
-# set MONGODB_URI, JWT_SECRET (32+ recommended), CLIENT_URL
-# optional SMTP_* for real reset emails
-npm run seed:admin
-npm run seed:content
-npm run dev
+# Node >= 20. CLIENT_URL=http://127.0.0.1:5173
+npm run server   # terminal 1
+npm run client   # terminal 2
 ```
 
-## Environments
+## Quality gates (every logical batch)
 
-Use `development` / `test` / `staging` / `production`. Never use the production DB from a laptop.
+```bash
+npm run lint    # 0 warnings; exhaustive-deps on
+npm run build
+npm test
+```
 
-## Scripts
+Optional: `npm run test:e2e` (Playwright **5174**, does not reuse 5173).
 
-| Command | Purpose |
-|---------|---------|
-| `npm run dev` | Client + server |
-| `npm run build` | Client production build |
-| `npm test` | Server + client tests |
-| `npm run test:e2e` | Playwright |
-| `npm run lint` | ESLint |
-| `npm run seed:admin` | Create SUPER_ADMIN from env |
-| `npm run seed:content` | Upsert sample projects/talks/services |
+## Add a public page
 
-## Notes
+1. Page component under `client/src/pages/`.
+2. Route in the public router; keep `PublicLayout` skip-link/`main`.
+3. Reuse Field/Button; 16px inputs; do not add API routes unless the server already has them.
 
-- Vite proxies `/api` to `:5000`
-- Without SMTP, reset links are logged in non-production only
-- Admin UI: `/admin/login` → `/admin/dashboard`
-- CI: `.github/workflows/ci.yml` (no auto-deploy)
+## Add an API endpoint
+
+1. Route file under `server/src/routes/` + validators.
+2. Permission via `@vignak/shared` for admin.
+3. Tests in `server/tests/` (authz, IDOR if resource-scoped).
+4. Update [`api.md`](api.md). Do not treat `openapi.js` as complete.
+
+## Do not
+
+- Weaken CSP, CORS, or auth to make UI work.
+- Run `seed:*` / `db:cleanup-users` against shared/prod data.
+- Pick a LICENSE.

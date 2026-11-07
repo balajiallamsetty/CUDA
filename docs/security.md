@@ -6,7 +6,7 @@
 - express-validator on public and admin writes (including inquiries, settings, services)
 - Honeypot on public forms and talk registration
 - bcrypt (cost 12); hashes never returned
-- JWT in HttpOnly cookies; sessions rejected after `passwordChangedAt`
+- JWT in HttpOnly cookie `vignak_token` (SameSite=Lax); sessions rejected after `passwordChangedAt`
 - `authenticate`, `requireStaff`, `authorizePermission`
 - STAFF lead list **cannot** override `assignedTo` via query (IDOR fixed)
 - Inquiry STAFF scope: assigned-to-self + unassigned; cannot open/update others’ assigned

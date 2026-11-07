@@ -4,67 +4,49 @@
 
 | Env | Purpose | Notes |
 |-----|---------|-------|
-| `development` | Local machine | Dev JWT fallback allowed; reset URLs logged if SMTP unset |
+| `development` | Local machine | Reset URLs logged if SMTP unset |
 | `test` | Jest / CI | In-memory MongoDB; no real SMTP |
-| `staging` | Pre-prod | Same build artifacts as production; staging env vars + staging DB only |
-| `production` | Live | Requires strong `JWT_SECRET` (32+), `MONGODB_URI`, `CLIENT_URL`; SMTP required for password-reset delivery |
+| `staging` | Pre-prod | Same artifacts as production; staging secrets + DB only |
+| `production` | Live | Strong `JWT_SECRET` (32+), `MONGODB_URI`, `CLIENT_URL`; SMTP required for password-reset delivery |
 
-Never point local development at the production database.
+Never point a laptop at the production database.
 
 ## Required production env
 
-See [`.env.example`](../.env.example):
-
-- `NODE_ENV=production`
-- `MONGODB_URI`
-- `JWT_SECRET` (32+ characters)
-- `CLIENT_URL` (exact SPA origin for CORS + cookies)
-- `SMTP_*` for password reset mail delivery
-
-Optional: `PORT`, `JWT_EXPIRES_IN`, `SMTP_FROM`.
+See [`environment.md`](environment.md) and [`.env.example`](../.env.example).
 
 ## Build & run
 
 ```bash
 npm ci
-npm run build          # Vite client → client/dist
 npm run lint
+npm run build
 npm test
-# serve API
 NODE_ENV=production npm start
-# serve client/dist behind HTTPS (nginx, Cloudflare, Render Static, etc.)
 ```
 
-API and SPA may be reverse-proxied on the same origin (`/api` → Express) or split with `VITE_API_URL` + CORS `CLIENT_URL`.
+## Vercel (SPA) + Render (API)
 
-## Render
+Current shape: **same-origin `/api`**.
 
-See [`render.yaml`](../render.yaml). This is an **npm workspaces monorepo** (`client`, `server`, `shared`).
+1. **Vercel** — `installCommand` `npm ci`, `buildCommand` `npm run build`, `outputDirectory` `client/dist`. [`vercel.json`](../vercel.json) rewrites `/api/:path*` to `https://cuda-v8ms.onrender.com/api/:path*` and SPA fallback to `index.html`. **Leave `VITE_API_URL` empty** so `fetch('/api/...')` stays on the Vercel origin.
+2. **Render Web Service** — root of the monorepo (never `server/`). Build `npm ci && npm run build`, start `npm start`, Node 20. Set `CLIENT_URL` to the Vercel origin. Health: `GET /api/health`. Readiness: `GET /api/ready` (needs Atlas).
+3. **Atlas** — production `MONGODB_URI`. Owner-only.
 
-| Setting | Value |
-|---------|--------|
-| **Root Directory** | *(blank — repository root)* — **never** `server` |
-| **Build Command** | `npm ci && npm run build` |
-| **Start Command** (API) | `npm start` |
-| **Node** | `20` (`NODE_VERSION=20` or `.node-version`) |
+Free Render dynos **sleep**. `/api/health` may 503 until boot. Keep-warm is an owner ops choice (uptime ping or paid instance). See [RUNBOOK](security/RUNBOOK.md).
 
-Why Root Directory must not be `server`: the API is plain Express JavaScript (no compile step). Running `npm run build` inside `server/` fails with `Missing script: "build"`. Installs must also run from the repo root so `@vignak/shared` resolves.
-
-Typical split deploy:
-
-1. **Web Service** (`vignak-api`) — build + `npm start` (Express listens on `PORT`, host `0.0.0.0` in production).
-2. **Static Site** (`vignak-web`) — same build; publish `client/dist`. Set `VITE_API_URL` to the API origin at build time. Set API `CLIENT_URL` to the Static Site origin (CORS + cookies).
-
-## Staging gate
-
-1. Deploy the same commit artifacts to staging with staging secrets.
-2. Smoke: `/api/health`, `/api/ready`, login, lead create, one CMS publish.
-3. Approve manually — CI does **not** auto-deploy to production.
+Split origins (static site + API host) would need a non-empty `VITE_API_URL` and cookie `SameSite=None`. That is **not** the current Vercel rewrite.
 
 ## Cookies & HTTPS
 
-Production cookies use `secure` + `sameSite: 'none'`. Serve the SPA and API over HTTPS; align `CLIENT_URL` with the browser origin.
+Code in `getAuthCookieOptions`: HttpOnly, `sameSite: 'lax'`, `secure` in production. Lax is correct for the rewrite. Serve both over HTTPS.
+
+## Staging gate
+
+1. Same commit to staging secrets.
+2. Smoke `/api/health`, `/api/ready`, login, one write.
+3. CI does **not** auto-deploy.
 
 ## Images
 
-Phase 3 keeps **URL-only** images (no upload/CDN pipeline).
+URL-only (no upload/CDN pipeline). Local `UPLOAD_DIR` on Render is ephemeral.

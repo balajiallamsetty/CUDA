@@ -1,15 +1,15 @@
-# Vignak Solutions — Start Guide
+# CUDA Solutions — Start Guide
 
 One backend terminal. One frontend terminal. That is the recommended local workflow.
 
 ## Prerequisites
 
-- Node.js **18+** and npm **9+**
+- Node.js **20+** and npm **10+**
 - A MongoDB Atlas database (or local MongoDB)
 - Dependencies installed once from the repo root:
 
 ```bash
-npm install
+npm ci
 ```
 
 ## Environment setup (first time only)
