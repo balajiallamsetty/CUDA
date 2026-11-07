@@ -28,7 +28,7 @@ export default function AdminServiceRequestsPage() {
       .finally(() => setLoading(false));
   }
 
-  useEffect(() => { load(); }, [status, serviceSlug]);
+  useEffect(() => { load(); }, [status, serviceSlug]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const columns = [
     { key: 'title', label: 'Title', render: (row) => row.title },

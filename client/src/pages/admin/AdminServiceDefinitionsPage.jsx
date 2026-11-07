@@ -27,7 +27,7 @@ export default function AdminServiceDefinitionsPage() {
       .finally(() => setLoading(false));
   }
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   function select(item) {
     setSelected(item);

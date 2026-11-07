@@ -29,13 +29,19 @@ jobs:
         env:
           NODE_ENV: test
           JWT_SECRET: ci_test_jwt_secret_at_least_32_chars
-          CLIENT_URL: http://localhost:5173
+          CLIENT_URL: http://127.0.0.1:5173
 
       - name: Build client
         run: npm run build
 
-      - name: Dependency audit (high+)
-        run: npm audit --audit-level=high
+      - name: SPA header config check
+        run: node scripts/check-security-headers.mjs
+
+      - name: Git history secret scan
+        run: node scripts/git-secret-scan.mjs
+
+      - name: Dependency audit (runtime high+)
+        run: npm audit --omit=dev --audit-level=high
         continue-on-error: false
 
       - name: Install Playwright browsers

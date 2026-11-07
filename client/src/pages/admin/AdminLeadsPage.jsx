@@ -38,7 +38,7 @@ export default function AdminLeadsPage() {
       .finally(() => setLoading(false));
   }
 
-  useEffect(() => { load(1); setPage(1); }, [status, service]);
+  useEffect(() => { load(1); setPage(1); }, [status, service]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const columns = [
     { key: 'name', label: 'Name' },

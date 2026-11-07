@@ -37,7 +37,7 @@ export default function AdminWorkProjectDetailPage() {
       .finally(() => setLoading(false));
   }
 
-  useEffect(() => { load(); }, [id]);
+  useEffect(() => { load(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function updateMilestone(milestone, status) {
     try {

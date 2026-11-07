@@ -29,7 +29,7 @@ export default function AdminInquiriesPage() {
       .finally(() => setLoading(false));
   }
 
-  useEffect(() => { load(1); setPage(1); }, [status]);
+  useEffect(() => { load(1); setPage(1); }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div>

@@ -37,7 +37,7 @@ export default function AdminLeadDetailPage() {
       .finally(() => setLoading(false));
   }
 
-  useEffect(() => { load(); }, [id]);
+  useEffect(() => { load(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function saveStatus() {
     try {

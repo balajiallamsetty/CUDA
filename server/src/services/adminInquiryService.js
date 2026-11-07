@@ -2,7 +2,7 @@ import { ROLES } from '@vignak/shared';
 import { Inquiry } from '../models/Inquiry.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { parsePagination, buildMeta, parseSort } from '../utils/pagination.js';
-import { asEnum, asObjectId, asSearchText, assertScalar } from '../utils/safeQuery.js';
+import { asEnum, asSearchText, assertScalar } from '../utils/safeQuery.js';
 import { writeAuditLog } from './auditService.js';
 
 const INQUIRY_STATUSES = ['NEW', 'READ', 'REPLIED', 'ARCHIVED'];

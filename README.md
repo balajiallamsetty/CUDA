@@ -29,7 +29,8 @@ vignak/
 ```bash
 npm install
 cp .env.example server/.env   # PowerShell: Copy-Item .env.example server/.env
-# edit MONGODB_URI, JWT_SECRET (32+), CLIENT_URL=http://127.0.0.1:5173
+# edit MONGODB_URI, JWT_SECRET (32+ random chars), CLIENT_URL=http://127.0.0.1:5173
+# Vite binds 127.0.0.1 — do not use localhost on Windows (IPv6 CORS/cookie mismatch)
 npm run seed:admin            # optional
 ```
 
@@ -77,6 +78,8 @@ See [`.env.example`](.env.example). Production **hard-fails** without a strong `
 - [Backup & recovery](docs/backup-recovery.md)
 - [Production checklist](docs/production-checklist.md)
 - [Production audit](docs/production-audit.md)
+- [Security remediation](docs/security/REMEDIATION_REPORT.md)
+- [Runbook](docs/security/RUNBOOK.md)
 
 ## Phase scope
 
