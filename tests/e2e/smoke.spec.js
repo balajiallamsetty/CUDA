@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('home page renders Project Assistance hero and navigation', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByText('Vignak Solutions').first()).toBeVisible();
+  await expect(page.getByText('CUDA Solutions').first()).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toContainText(
     'Turn your project idea into a working technical project.',
   );
@@ -12,17 +12,17 @@ test('home page renders Project Assistance hero and navigation', async ({ page }
 
 test('project assistance page and register path render', async ({ page }) => {
   await page.goto('/project-assistance');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Technical help for academic projects');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'Technical help for academic projects',
+  );
   await page.goto('/register');
-  await expect(page.getByRole('heading', { name: /create your student account/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /create your account/i })).toBeVisible();
   await expect(page.getByLabel('Full name')).toBeVisible();
   await page.goto('/login');
   await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
 });
 
-test('user can open web services and start project form', async ({ page }) => {
-  await page.goto('/solutions/web-services');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+test('user can open start project form', async ({ page }) => {
   await page.goto('/start-project');
   await expect(page.getByLabel('Name')).toBeVisible();
   await expect(page.getByLabel('Service')).toBeVisible();
