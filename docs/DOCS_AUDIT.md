@@ -26,7 +26,7 @@ README commands that this branch re-runs: `npm run lint` (0 warnings), `npm test
 |------|----------|--------|
 | UI fixes (contrast, drawers, WebKit grid, reset token, admin `main`) | Playwright + Lighthouse | `6510ffa` |
 | Harness, assertions, docs drift | `tests/e2e`, `server/tests/docsDrift.test.js` | `c1b5dce` |
-| Responsive audit and baseline shots | [`ui/RESPONSIVE_AUDIT.md`](ui/RESPONSIVE_AUDIT.md), [`ui/LIGHTHOUSE.md`](ui/LIGHTHOUSE.md) | this docs commit |
+| Responsive audit and baseline shots | [`ui/RESPONSIVE_AUDIT.md`](ui/RESPONSIVE_AUDIT.md), [`ui/LIGHTHOUSE.md`](ui/LIGHTHOUSE.md) | `b6ce465` |
 | LICENSE | Still unchosen. Options: MIT, Apache-2.0, or proprietary | — |
 
 `git diff hardening/production-ready...HEAD -- server/src/middleware/auth.js server/src/app.js vercel.json` is empty.
