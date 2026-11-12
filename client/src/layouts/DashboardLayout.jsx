@@ -41,13 +41,14 @@ export default function DashboardLayout() {
   const [overview, setOverview] = useState(null);
   const [open, setOpen] = useState(false);
   const panelRef = useRef(null);
+  const triggerRef = useRef(null);
   const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
     setOpen(false);
   }, [location.pathname]);
 
-  useDrawerA11y({ open, onClose: close, containerRef: panelRef });
+  useDrawerA11y({ open, onClose: close, containerRef: panelRef, triggerRef });
 
   useEffect(() => {
     if (!user || isStaffRole(user.role)) return undefined;
@@ -79,6 +80,7 @@ export default function DashboardLayout() {
             <Button size="sm" variant="secondary" onClick={() => logout()}>Log out</Button>
             <button
               type="button"
+              ref={triggerRef}
               className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-line bg-white px-3 text-sm font-semibold lg:hidden"
               aria-expanded={open}
               aria-controls="dashboard-nav"
@@ -98,6 +100,7 @@ export default function DashboardLayout() {
           <>
             <button
               type="button"
+              data-drawer-backdrop=""
               className="fixed inset-0 z-40 bg-ink/45 lg:hidden"
               aria-label="Close menu"
               onClick={close}
@@ -105,6 +108,9 @@ export default function DashboardLayout() {
             <aside
               id="dashboard-nav"
               ref={panelRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Dashboard menu"
               className="fixed inset-y-0 left-0 z-50 w-[min(280px,86vw)] overflow-y-auto border-r border-line-soft bg-white p-4 shadow-lift lg:hidden"
             >
               <DashboardNav links={links} onNavigate={close} />

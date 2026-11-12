@@ -131,6 +131,7 @@ h1, h2, h3, h4 {
   line-height: var(--leading-tight);
   color: var(--color-ink);
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 h1 {

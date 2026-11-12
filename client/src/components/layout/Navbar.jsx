@@ -14,19 +14,20 @@ export default function Navbar() {
   const { user, isStaff, logout } = useAuth();
   const location = useLocation();
   const panelRef = useRef(null);
+  const triggerRef = useRef(null);
   const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
     setOpen(false);
   }, [location.pathname]);
 
-  useDrawerA11y({ open, onClose: close, containerRef: panelRef });
+  useDrawerA11y({ open, onClose: close, containerRef: panelRef, triggerRef });
 
   const startTo = user ? '/dashboard/requests/new' : startGuestTo;
 
   return (
     <header className="sticky top-0 z-[100] h-[72px] border-b border-line-soft/90 bg-surface/85 backdrop-blur-md">
-      <div className="mx-auto flex h-full min-w-0 max-w-container items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
+      <div className="mx-auto flex h-full min-w-0 max-w-container items-center justify-between gap-2 px-[max(0.75rem,env(safe-area-inset-left))] sm:gap-4 sm:px-6">
         <Link to="/" className="shrink-0" onClick={close} aria-label={SITE.legalName}>
           <Logo />
         </Link>
@@ -70,6 +71,7 @@ export default function Navbar() {
           </Button>
           <button
             type="button"
+            ref={triggerRef}
             className="inline-flex h-11 min-h-11 w-11 min-w-11 flex-col items-center justify-center gap-1.5 rounded-md border border-line bg-white lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
@@ -87,6 +89,9 @@ export default function Navbar() {
         <div
           id="mobile-nav"
           ref={panelRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
           className="fixed inset-x-0 bottom-0 top-[72px] z-50 border-t border-line-soft bg-surface/98 p-5 backdrop-blur-md lg:hidden"
         >
           <nav className="flex flex-col gap-2" aria-label="Mobile">

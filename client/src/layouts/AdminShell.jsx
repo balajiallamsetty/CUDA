@@ -26,13 +26,14 @@ export default function AdminShell() {
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const panelRef = useRef(null);
+  const triggerRef = useRef(null);
   const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
     setOpen(false);
   }, [location.pathname]);
 
-  useDrawerA11y({ open, onClose: close, containerRef: panelRef });
+  useDrawerA11y({ open, onClose: close, containerRef: panelRef, triggerRef });
 
   if (loading) {
     return (
@@ -57,6 +58,9 @@ export default function AdminShell() {
       <aside
         id="admin-nav"
         ref={panelRef}
+        role={open ? 'dialog' : undefined}
+        aria-modal={open ? 'true' : undefined}
+        aria-label="Admin menu"
         className={`${styles.sidebar} ${open ? styles.sidebarOpen : ''}`}
       >
         <div className={styles.brand}>
@@ -85,6 +89,7 @@ export default function AdminShell() {
         <header className={styles.topbar}>
           <button
             type="button"
+            ref={triggerRef}
             className={styles.menuBtn}
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
@@ -95,11 +100,11 @@ export default function AdminShell() {
           </button>
           <p className={styles.topTitle}>Operations</p>
         </header>
-        <div className={styles.content}>
+        <main id="main-content" className={styles.content} tabIndex={-1}>
           <Outlet />
-        </div>
+        </main>
       </div>
-      {open && <button type="button" className={styles.backdrop} aria-label="Close menu" onClick={close} />}
+      {open && <button type="button" data-drawer-backdrop="" className={styles.backdrop} aria-label="Close menu" onClick={close} />}
     </div>
   );
 }

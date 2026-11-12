@@ -19,6 +19,7 @@
   transform: translateX(-105%);
   transition: transform 180ms ease;
   z-index: 40;
+  overflow: auto;
 }
 
 .sidebarOpen {

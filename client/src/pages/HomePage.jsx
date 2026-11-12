@@ -175,9 +175,9 @@ export default function HomePage() {
               <Link
                 key={item.id}
                 to={`/portfolio/${item.slug}`}
-                className="overflow-hidden rounded-2xl border border-line-soft bg-surface shadow-soft transition hover:-translate-y-0.5 hover:shadow-card"
+                className="min-w-0 overflow-hidden rounded-2xl border border-line-soft bg-surface shadow-soft transition hover:-translate-y-0.5 hover:shadow-card"
               >
-                <img src={item.image} alt="" className="h-40 w-full object-cover" />
+                <img src={item.image} alt="" className="h-40 w-full max-w-full object-cover" />
                 <div className="p-5">
                   <p className="text-xs font-semibold uppercase tracking-wide text-accent">{item.categoryLabel}</p>
                   <h3 className="mt-1 !font-sans !text-lg">{item.title}</h3>

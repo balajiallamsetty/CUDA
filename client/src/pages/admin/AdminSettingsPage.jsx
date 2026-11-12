@@ -69,11 +69,17 @@ export default function AdminSettingsPage() {
           />
           <Input
             label="Public contact email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
             value={settings.publicContactEmail || ''}
             onChange={(e) => setSettings((p) => ({ ...p, publicContactEmail: e.target.value }))}
           />
           <Input
             label="Public phone"
+            type="tel"
+            autoComplete="tel"
+            inputMode="tel"
             value={settings.publicPhone || ''}
             onChange={(e) => setSettings((p) => ({ ...p, publicPhone: e.target.value }))}
           />
@@ -87,6 +93,8 @@ export default function AdminSettingsPage() {
           <Input
             label="Current password"
             type="password"
+            name="currentPassword"
+            autoComplete="current-password"
             value={passwordForm.currentPassword}
             onChange={(e) => setPasswordForm((p) => ({ ...p, currentPassword: e.target.value }))}
             required
@@ -94,6 +102,8 @@ export default function AdminSettingsPage() {
           <Input
             label="New password"
             type="password"
+            name="newPassword"
+            autoComplete="new-password"
             value={passwordForm.newPassword}
             onChange={(e) => setPasswordForm((p) => ({ ...p, newPassword: e.target.value }))}
             required

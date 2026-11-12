@@ -8,11 +8,21 @@ import * as api from '../services/api';
 import PageMeta from '../components/common/PageMeta';
 import { MIN_PASSWORD_LENGTH } from '@vignak/shared';
 
+const RESET_TOKEN_KEY = 'cuda.resetToken';
+
 function tokenFromHash() {
   if (typeof window === 'undefined') return '';
   const hash = window.location.hash.replace(/^#/, '');
   const params = new URLSearchParams(hash);
   return params.get('token') || '';
+}
+
+/** Hash is removed on load. Keep the token for this tab so StrictMode and refresh still submit. */
+function rememberedToken() {
+  if (typeof window === 'undefined') return '';
+  const fromHash = tokenFromHash();
+  if (fromHash) sessionStorage.setItem(RESET_TOKEN_KEY, fromHash);
+  return fromHash || sessionStorage.getItem(RESET_TOKEN_KEY) || '';
 }
 
 export default function ResetPasswordPage() {
@@ -22,7 +32,7 @@ export default function ResetPasswordPage() {
   const [token, setToken] = useState('');
 
   useEffect(() => {
-    setToken(tokenFromHash());
+    setToken(rememberedToken());
     if (typeof window !== 'undefined' && window.location.hash) {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
@@ -33,6 +43,7 @@ export default function ResetPasswordPage() {
     try {
       await api.resetPassword({ token, password });
       if (typeof window !== 'undefined') {
+        sessionStorage.removeItem(RESET_TOKEN_KEY);
         window.history.replaceState(null, '', window.location.pathname);
       }
       push('Password updated. Please sign in.', 'success');

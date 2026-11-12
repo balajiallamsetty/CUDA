@@ -81,14 +81,14 @@ export default function ProfilePage() {
         )}
       </p>
       <form className="grid max-w-xl gap-4 rounded-2xl border border-line-soft bg-white p-6 shadow-soft" onSubmit={onSubmit}>
-        <Input label="Name" name="name" value={form.name} onChange={onChange} required />
+        <Input label="Name" name="name" autoComplete="name" value={form.name} onChange={onChange} required />
         <Select label="Customer type" name="customerType" value={form.customerType} onChange={onChange}>
           {CUSTOMER_TYPE_VALUES.map((t) => (
             <option key={t} value={t}>{CUSTOMER_TYPE_LABELS[t]}</option>
           ))}
         </Select>
-        <Input label="Phone" name="phone" value={form.phone} onChange={onChange} />
-        <Input label="Institution" name="institution" value={form.institution} onChange={onChange} />
+        <Input label="Phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" value={form.phone} onChange={onChange} />
+        <Input label="Institution" name="institution" autoComplete="organization" value={form.institution} onChange={onChange} />
         <Input label="Course" name="course" value={form.course} onChange={onChange} />
         <Select label="Year" name="year" value={form.year} onChange={onChange}>
           <option value="">Select year</option>
