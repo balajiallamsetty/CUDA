@@ -18,4 +18,15 @@
 | UI guide | MISSING | [`UI_GUIDE.md`](UI_GUIDE.md) | ADDED | `259711b` |
 | JSDoc | sparse | Short comments on drawer hook only | MINIMAL | `3301970` |
 
-README commands that this branch re-runs: `npm ci`, `npm run lint`, `npm run build`, `npm test`, `npm run test:e2e`. `npm run seed:*` / `db:cleanup-users` **Not verified** (dangerous; no production DB from this session).
+README commands that this branch re-runs: `npm run lint` (0 warnings), `npm test` (51 server + 6 client), `npx playwright test` (230 passed, then the Firefox admin contrast failure was fixed and the affected specs passed). `npm ci` was run in the `bb21881` worktree, not as a fresh clone of this branch. `npm run seed:*` / `db:cleanup-users` **Not verified**.
+
+## Mobile close-out
+
+| Item | Evidence | Commit |
+|------|----------|--------|
+| UI fixes (contrast, drawers, WebKit grid, reset token, admin `main`) | Playwright + Lighthouse | `6510ffa` |
+| Harness, assertions, docs drift | `tests/e2e`, `server/tests/docsDrift.test.js` | `c1b5dce` |
+| Responsive audit and baseline shots | [`ui/RESPONSIVE_AUDIT.md`](ui/RESPONSIVE_AUDIT.md), [`ui/LIGHTHOUSE.md`](ui/LIGHTHOUSE.md) | this docs commit |
+| LICENSE | Still unchosen. Options: MIT, Apache-2.0, or proprietary | — |
+
+`git diff hardening/production-ready...HEAD -- server/src/middleware/auth.js server/src/app.js vercel.json` is empty.

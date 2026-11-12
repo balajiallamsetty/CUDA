@@ -107,3 +107,109 @@ Staff + permission from `@vignak/shared`. List filters must be scalars (400 on o
 | GET/POST | `/api/admin/work-projects/:id/deliverables` | `deliverables:*` |
 
 Exact permission string constants live in `shared`. If a row disagrees with code, trust the route file.
+
+## Route index
+
+Machine-checked against listExpressRoutes. One method and path per line.
+
+<!-- routes:start -->
+GET /
+GET /api/admin/assigned-overview
+GET /api/admin/audit-logs
+GET /api/admin/dashboard/stats
+GET /api/admin/documents/:id/download
+GET /api/admin/inquiries
+GET /api/admin/inquiries/:id
+GET /api/admin/leads
+GET /api/admin/leads/:id
+GET /api/admin/me
+GET /api/admin/payments
+GET /api/admin/projects
+GET /api/admin/projects/:id
+GET /api/admin/quotations
+GET /api/admin/service-definitions
+GET /api/admin/service-definitions/:id
+GET /api/admin/service-requests
+GET /api/admin/service-requests/:id
+GET /api/admin/services
+GET /api/admin/settings
+GET /api/admin/speakers
+GET /api/admin/talks
+GET /api/admin/talks/:id
+GET /api/admin/talks/:id/registrations
+GET /api/admin/users
+GET /api/admin/work-projects
+GET /api/admin/work-projects/:id
+GET /api/admin/work-projects/:id/deliverables
+GET /api/auth/me
+GET /api/auth/me/deliverables
+GET /api/auth/me/deliverables/:id
+GET /api/auth/me/documents/:id/download
+GET /api/auth/me/leads
+GET /api/auth/me/leads/:id
+GET /api/auth/me/notifications
+GET /api/auth/me/overview
+GET /api/auth/me/payments
+GET /api/auth/me/payments/:id
+GET /api/auth/me/profile
+GET /api/auth/me/quotations
+GET /api/auth/me/quotations/:id
+GET /api/auth/me/service-requests
+GET /api/auth/me/service-requests/:id
+GET /api/auth/me/work-projects
+GET /api/auth/me/work-projects/:id
+GET /api/catalog/services
+GET /api/catalog/services/:slug
+GET /api/health
+GET /api/projects
+GET /api/projects/:slug
+GET /api/ready
+GET /api/services
+GET /api/talks
+GET /api/talks/:slug
+PATCH /api/admin/inquiries/:id
+PATCH /api/admin/leads/:id
+PATCH /api/admin/projects/:id
+PATCH /api/admin/service-definitions/:id
+PATCH /api/admin/service-requests/:id
+PATCH /api/admin/settings
+PATCH /api/admin/speakers/:id
+PATCH /api/admin/talks/:id
+PATCH /api/admin/users/:id
+PATCH /api/admin/work-projects/:id
+PATCH /api/auth/me/notifications/:id/read
+PATCH /api/auth/me/profile
+POST /api/admin/leads/:id/notes
+POST /api/admin/payments
+POST /api/admin/projects
+POST /api/admin/service-requests/:id/convert
+POST /api/admin/service-requests/:id/quotations
+POST /api/admin/services
+POST /api/admin/speakers
+POST /api/admin/talks
+POST /api/admin/users
+POST /api/admin/work-projects/:id/deliverables
+POST /api/admin/work-projects/:id/documents
+POST /api/admin/work-projects/:id/messages
+POST /api/admin/work-projects/:id/milestones
+POST /api/admin/work-projects/:id/tasks
+POST /api/auth/change-password
+POST /api/auth/forgot-password
+POST /api/auth/login
+POST /api/auth/logout
+POST /api/auth/me/deliverables/:id/approve
+POST /api/auth/me/deliverables/:id/request-changes
+POST /api/auth/me/notifications/read-all
+POST /api/auth/me/quotations/:id/approve
+POST /api/auth/me/quotations/:id/reject
+POST /api/auth/me/service-requests
+POST /api/auth/me/work-projects/:id/messages
+POST /api/auth/register
+POST /api/auth/reset-password
+POST /api/auth/verify-email/confirm
+POST /api/auth/verify-email/request
+POST /api/contact
+POST /api/leads
+POST /api/payments/webhook/:provider
+POST /api/talks/:id/register
+<!-- routes:end -->

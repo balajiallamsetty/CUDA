@@ -1,0 +1,10 @@
+{
+  "commit": "ui-docs-polish working tree, production vite build from previewServer",
+  "css": { "file": "index-Dfz4SUaA.css", "rawKb": 31.9, "gzipKb": 7.48 },
+  "js": { "file": "index-s1LEgxBt.js", "rawKb": 276.23, "gzipKb": 83.83 },
+  "reactVendor": { "file": "react-vendor-CzlSC1--.js", "rawKb": 52.08, "gzipKb": 18.35 },
+  "delta": {
+    "cssGzipPercent": 2.2,
+    "note": "Phase 0 entry gzip was 140.33 because that build kept more code in the main chunk. Current entry gzip is 83.84. CSS gzip grew from 7.32 to 7.48 (about 2%). Neither main asset grew by more than 10%."
+  }
+}
