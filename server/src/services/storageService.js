@@ -11,6 +11,26 @@ function resolveUploadRoot() {
   return path.resolve(__dirname, '../../uploads');
 }
 
+function resolveStoragePath(storageKey) {
+  if (typeof storageKey !== 'string' || /^[a-zA-Z]:/.test(storageKey)) {
+    throw new Error('Invalid storage key');
+  }
+
+  const root = resolveUploadRoot();
+  const normalizedKey = storageKey.replace(/\\/g, '/');
+  if (path.isAbsolute(normalizedKey)) {
+    throw new Error('Invalid storage key');
+  }
+
+  const resolved = path.resolve(root, normalizedKey);
+  const relative = path.relative(root, resolved);
+  if (relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
+    throw new Error('Invalid storage key');
+  }
+
+  return resolved;
+}
+
 /**
  * Local disk storage. Render's filesystem is ephemeral — files are lost on
  * deploy/restart. Swap this adapter for S3/R2/Cloudinary before production
@@ -38,23 +58,12 @@ export const storageService = {
   },
 
   async openReadStream(storageKey) {
-    const root = resolveUploadRoot();
-    const fullPath = path.join(root, storageKey);
-    // Prevent path traversal
-    const resolved = path.resolve(fullPath);
-    if (!resolved.startsWith(path.resolve(root))) {
-      throw new Error('Invalid storage key');
-    }
+    const resolved = resolveStoragePath(storageKey);
     const { createReadStream } = await import('fs');
     return createReadStream(resolved);
   },
 
   absolutePath(storageKey) {
-    const root = resolveUploadRoot();
-    const resolved = path.resolve(path.join(root, storageKey));
-    if (!resolved.startsWith(path.resolve(root))) {
-      throw new Error('Invalid storage key');
-    }
-    return resolved;
+    return resolveStoragePath(storageKey);
   },
 };

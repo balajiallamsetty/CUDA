@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import path from 'path';
 import mongoose from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
@@ -223,6 +224,8 @@ describe('SEC-009 path traversal', () => {
   it('rejects storage keys that escape the upload root', () => {
     expect(() => storageService.absolutePath('..\\..\\windows\\win.ini')).toThrow();
     expect(() => storageService.absolutePath('../../etc/passwd')).toThrow();
+    const root = storageService.absolutePath('');
+    expect(() => storageService.absolutePath(`../${path.basename(root)}-outside/file`)).toThrow();
   });
 });
 
