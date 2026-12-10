@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { CUSTOMER_TYPE_VALUES, CUSTOMER_TYPE_LABELS, CUSTOMER_TYPES, SERVICE_SLUGS, MIN_PASSWORD_LENGTH } from '@vignak/shared';
+import { CUSTOMER_TYPE_VALUES, CUSTOMER_TYPE_LABELS, CUSTOMER_TYPES, SERVICE_SLUGS, SERVICE_CATALOG, MIN_PASSWORD_LENGTH } from '@vignak/shared';
 import Button from '../components/ui/Button';
 import { Input, Select } from '../components/ui/Field';
 import Logo from '../components/brand/Logo';
@@ -80,9 +80,14 @@ export default function RegisterPage() {
     }
   }
 
+  const selectedService = useMemo(
+    () => (service ? SERVICE_CATALOG.find((s) => s.slug === service) : null),
+    [service],
+  );
+
   const serviceHint = service
-    ? 'After you create an account, we will take you to your selected service request form.'
-    : 'Submit a tracked service request and follow progress in your dashboard.';
+    ? `An account lets you submit and track your request. Right after creating your account, you will go straight to the ${selectedService?.title || 'selected service'} brief form.`
+    : 'Create an account to submit a tracked project request and follow progress in your dashboard.';
 
   return (
     <div className="min-h-screen min-h-[100dvh] bg-accent-panel px-4 py-16">
@@ -104,10 +109,10 @@ export default function RegisterPage() {
               <option key={t} value={t}>{CUSTOMER_TYPE_LABELS[t]}</option>
             ))}
           </Select>
-          <Input label="Phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" value={form.phone} onChange={onChange} />
-          <Input label="Institution / organization" name="institution" value={form.institution} onChange={onChange} />
-          <Input label="Course" name="course" value={form.course} onChange={onChange} placeholder="B.Tech CSE" />
-          <Select label="Year" name="year" value={form.year} onChange={onChange}>
+          <Input label="Phone (optional)" name="phone" type="tel" autoComplete="tel" inputMode="tel" value={form.phone} onChange={onChange} />
+          <Input label="Institution / organization (optional)" name="institution" value={form.institution} onChange={onChange} />
+          <Input label="Course (optional)" name="course" value={form.course} onChange={onChange} placeholder="B.Tech CSE" />
+          <Select label="Year (optional)" name="year" value={form.year} onChange={onChange}>
             <option value="">Select year</option>
             <option value="4th Year">4th Year</option>
             <option value="M.Tech">M.Tech</option>
@@ -146,6 +151,12 @@ export default function RegisterPage() {
               {submitting ? 'Creating account…' : 'Create Account'}
             </Button>
           </div>
+          <p className="sm:col-span-2 m-0 text-xs text-muted">
+            By creating an account, you agree to our{' '}
+            <Link to="/privacy" className="font-semibold text-accent underline">Privacy Policy</Link>
+            {' '}and{' '}
+            <Link to="/terms" className="font-semibold text-accent underline">Terms of Use</Link>.
+          </p>
         </form>
         <p className="mt-4 text-sm text-muted">
           Already have an account?{' '}

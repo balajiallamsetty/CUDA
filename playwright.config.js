@@ -16,8 +16,8 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'webkit', testMatch: assertion, use: { ...devices['Desktop Safari'] } },
+    { name: 'chromium', testIgnore: ['**/responsiveAudit.spec.js', '**/harness/**', '**/webkitRoutes.spec.js'], use: { ...devices['Desktop Chrome'] } },
+    { name: 'webkit', testMatch: /\/(responsive|drawers|a11y|authFlow|dataTable|webkitRoutes)\.spec\.js/, use: { ...devices['Desktop Safari'] } },
     { name: 'firefox', testMatch: assertion, use: { ...devices['Desktop Firefox'] } },
     { name: 'iphone-13', testMatch: /responsive\.spec\.js/, use: { ...devices['iPhone 13'] } },
     { name: 'pixel-7', testMatch: /responsive\.spec\.js/, use: { ...devices['Pixel 7'] } },

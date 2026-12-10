@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 
 Disallow: /admin/
+Disallow: /dashboard/
 
-Sitemap: https://vignak.solutions/sitemap.xml
+Sitemap: https://cudasolutions.org/sitemap.xml

@@ -123,11 +123,11 @@ export default function StartProjectPage() {
                 <Input label="Email" name="email" type="email" autoComplete="email" inputMode="email" value={form.email} onChange={onChange} error={errors.email} required />
               </div>
               <div className="grid-2">
-                <Input label="Phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" value={form.phone} onChange={onChange} />
-                <Input label="Organization" name="organization" autoComplete="organization" value={form.organization} onChange={onChange} />
+                <Input label="Phone (optional)" name="phone" type="tel" autoComplete="tel" inputMode="tel" value={form.phone} onChange={onChange} />
+                <Input label="Organization (optional)" name="organization" autoComplete="organization" value={form.organization} onChange={onChange} />
               </div>
               <div className="grid-2">
-                <Select label="Organization type" name="organizationType" value={form.organizationType} onChange={onChange}>
+                <Select label="Organization type (optional)" name="organizationType" value={form.organizationType} onChange={onChange}>
                   <option value="">Select…</option>
                   {ORGANIZATION_TYPE_VALUES.map((v) => (
                     <option key={v} value={v}>{v}</option>
@@ -150,13 +150,13 @@ export default function StartProjectPage() {
                 hint="Goals, audience, timeline constraints, and anything we should know."
               />
               <div className="grid-2">
-                <Select label="Budget" name="budget" value={form.budget} onChange={onChange}>
+                <Select label="Budget (optional)" name="budget" value={form.budget} onChange={onChange}>
                   <option value="">Select…</option>
                   {BUDGET_RANGES.map((v) => (
                     <option key={v} value={v}>{v}</option>
                   ))}
                 </Select>
-                <Select label="Timeline" name="timeline" value={form.timeline} onChange={onChange}>
+                <Select label="Timeline (optional)" name="timeline" value={form.timeline} onChange={onChange}>
                   <option value="">Select…</option>
                   {TIMELINE_OPTIONS.map((v) => (
                     <option key={v} value={v}>{v}</option>
@@ -164,7 +164,7 @@ export default function StartProjectPage() {
                 </Select>
               </div>
               <Select
-                label="Preferred contact method"
+                label="Preferred contact method (optional)"
                 name="preferredContactMethod"
                 value={form.preferredContactMethod}
                 onChange={onChange}
@@ -184,6 +184,10 @@ export default function StartProjectPage() {
                 className="sr-only"
                 aria-hidden="true"
               />
+              <p className="m-0 text-xs text-muted">
+                By submitting this inquiry, you agree to our{' '}
+                <Link to="/privacy" className="font-semibold text-accent underline">Privacy Policy</Link>.
+              </p>
               <Button type="submit" disabled={submitting}>
                 {submitting ? 'Submitting…' : 'Submit general inquiry'}
               </Button>

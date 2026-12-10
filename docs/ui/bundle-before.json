@@ -1,7 +1,18 @@
 {
   "commit": "bb21881",
-  "source": "vite build of the merge-base worktree outside OneDrive",
-  "css": { "file": "index-C81LaUvj.css", "rawKb": 30.98, "gzipKb": 7.32 },
-  "js": { "file": "index-D8_FpJce.js", "rawKb": 507.98, "gzipKb": 140.33 },
-  "reactVendor": { "file": "react-vendor-BrKjZm0h.js", "rawKb": 71.0, "gzipKb": 23.89 }
+  "source": "zlib.gzipSync of every js/css in the merge-base worktree client/dist/assets, plus gzip(index.html) and files referenced from it",
+  "method": "node %TEMP%/cuda-gzip.mjs on C:\\Users\\balaj\\AppData\\Local\\Temp\\cuda-lh-before",
+  "jsCount": 71,
+  "cssCount": 11,
+  "jsGzipBytes": 169645,
+  "cssGzipBytes": 9828,
+  "totalGzipBytes": 179473,
+  "initialReferenced": [
+    "index-D8QYgURV.js",
+    "react-vendor-CzlSC1--.js",
+    "index-C81LaUvj.css"
+  ],
+  "initialGzipBytes": 109101,
+  "htmlGzipBytes": 437,
+  "note": "A prior docs entry listed index-D8_FpJce.js gzip 140.33 KB. This rebuild of bb21881 did not produce that filename; all-chunk zlib totals above are the ones used for the before/after report."
 }

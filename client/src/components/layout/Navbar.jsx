@@ -23,10 +23,10 @@ export default function Navbar() {
 
   useDrawerA11y({ open, onClose: close, containerRef: panelRef, triggerRef });
 
-  const startTo = user ? '/dashboard/requests/new' : startGuestTo;
+  const startTo = user ? `/dashboard/requests/new?service=${SERVICE_SLUGS.PROJECT_ASSISTANCE}` : startGuestTo;
 
   return (
-    <header className="sticky top-0 z-[100] h-[72px] border-b border-line-soft/90 bg-surface/85 backdrop-blur-md">
+    <header className="sticky top-0 z-[100] h-[72px] border-b border-line-soft/90 bg-surface/95 backdrop-blur-md">
       <div className="mx-auto flex h-full min-w-0 max-w-container items-center justify-between gap-2 px-[max(0.75rem,env(safe-area-inset-left))] sm:gap-4 sm:px-6">
         <Link to="/" className="shrink-0" onClick={close} aria-label={SITE.legalName}>
           <Logo />
@@ -39,7 +39,7 @@ export default function Navbar() {
               to={link.to}
               end={link.to === '/'}
               className={({ isActive }) =>
-                `rounded-md px-2.5 py-2 text-sm font-medium transition ${
+                `inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium transition ${
                   isActive
                     ? 'bg-accent-soft text-accent-hover'
                     : 'text-slate-vignak hover:bg-accent/5 hover:text-ink'
@@ -67,7 +67,7 @@ export default function Navbar() {
             </Button>
           )}
           <Button as={Link} to={startTo} size="sm">
-            Start Your Project
+            Start a project
           </Button>
           <button
             type="button"
@@ -92,8 +92,19 @@ export default function Navbar() {
           role="dialog"
           aria-modal="true"
           aria-label="Menu"
-          className="fixed inset-x-0 bottom-0 top-[72px] z-50 border-t border-line-soft bg-surface/98 p-5 backdrop-blur-md lg:hidden"
+          className="fixed inset-x-0 bottom-0 top-[72px] z-50 overflow-y-auto border-t border-line-soft bg-surface p-5 lg:hidden"
         >
+          <div className="mb-3 flex items-center justify-between border-b border-line-soft pb-3">
+            <span className="text-sm font-semibold text-ink">Menu</span>
+            <button
+              type="button"
+              onClick={close}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-line bg-white px-3 text-sm font-semibold text-ink hover:border-ink"
+              aria-label="Close navigation menu"
+            >
+              Close
+            </button>
+          </div>
           <nav className="flex flex-col gap-2" aria-label="Mobile">
             {NAV_LINKS.map((link) => (
               <NavLink
@@ -108,16 +119,25 @@ export default function Navbar() {
                 {link.label}
               </NavLink>
             ))}
+            <NavLink
+              to="/talks"
+              onClick={close}
+              className={({ isActive }) =>
+                `min-h-11 rounded-md px-3 py-3 font-semibold ${isActive ? 'bg-accent-soft text-accent-hover' : 'text-ink-soft'}`
+              }
+            >
+              Talks
+            </NavLink>
             {!user && (
               <>
                 <Button as={Link} to="/login" onClick={close} variant="secondary">Log in</Button>
-                <Button as={Link} to={startGuestTo} onClick={close}>Start Your Project</Button>
-                <Button as={Link} to="/register" onClick={close} variant="ghost">Create Account</Button>
+                <Button as={Link} to={startGuestTo} onClick={close}>Start a project</Button>
+                <Button as={Link} to="/register" onClick={close} variant="ghost">Create account</Button>
               </>
             )}
             {user && (
               <>
-                <Button as={Link} to={startTo} onClick={close}>Start Your Project</Button>
+                <Button as={Link} to={startTo} onClick={close}>Start a project</Button>
                 <Button as={Link} to={isStaff ? '/admin/dashboard' : '/dashboard'} onClick={close} variant="secondary">
                   {isStaff ? 'Admin' : 'Dashboard'}
                 </Button>

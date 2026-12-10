@@ -3,12 +3,20 @@ import http from 'node:http';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import {
+  loadVercelConfig,
+  matchesSpaRewrite,
+  resolveDistStaticFile,
+  resolveHeadersForPath,
+} from '../../../scripts/vercel-routing.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+const distDir = path.join(root, 'client', 'dist');
 const port = Number(process.env.PLAYWRIGHT_PORT || 5174);
 const previewPort = port + 100;
 const apiPort = port + 200;
 const origin = `http://127.0.0.1:${port}`;
+const reportOnly = process.env.CSP_REPORT_ONLY === '1';
 
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = process.env.JWT_SECRET && process.env.JWT_SECRET.length >= 32
@@ -16,15 +24,7 @@ process.env.JWT_SECRET = process.env.JWT_SECRET && process.env.JWT_SECRET.length
   : 'e2e-jwt-secret-must-be-at-least-32-chars';
 process.env.CLIENT_URL = origin;
 
-function readCsp() {
-  const vercel = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
-  const block = vercel.headers?.find((entry) => entry.source === '/(.*)');
-  const header = block?.headers?.find((item) => item.key === 'Content-Security-Policy');
-  if (!header?.value) throw new Error('CSP missing from vercel.json');
-  return header.value;
-}
-
-function forward(req, res, targetPort, csp) {
+function forward(req, res, targetPort, vercelHeaders) {
   const headers = { ...req.headers, host: `127.0.0.1:${targetPort}` };
   const upstream = http.request({
     hostname: '127.0.0.1',
@@ -33,9 +33,7 @@ function forward(req, res, targetPort, csp) {
     method: req.method,
     headers,
   }, (up) => {
-    const out = { ...up.headers };
-    const type = String(up.headers['content-type'] || '');
-    if (type.includes('text/html')) out['content-security-policy'] = csp;
+    const out = { ...up.headers, ...vercelHeaders };
     res.writeHead(up.statusCode || 502, out);
     up.pipe(res);
   });
@@ -78,8 +76,8 @@ function waitFor(url, attempts = 60) {
   });
 }
 
-const csp = readCsp();
 await run('npm', ['run', 'build', '-w', 'client'], root, { NODE_ENV: 'production' });
+const { headerRules, spaRewrites } = loadVercelConfig(root);
 
 const { MongoMemoryServer } = await import('mongodb-memory-server');
 const mongo = await MongoMemoryServer.create();
@@ -111,9 +109,38 @@ const preview = spawn(
 await waitFor(`http://127.0.0.1:${previewPort}/`);
 
 const proxy = http.createServer((req, res) => {
-  const target = (req.url || '').startsWith('/api') ? apiPort : previewPort;
-  forward(req, res, target, csp);
+  const urlPath = (req.url || '/').split('?')[0];
+  if (urlPath.startsWith('/api')) {
+    forward(req, res, apiPort, {});
+    return;
+  }
+
+  let pathname = '/';
+  try {
+    pathname = decodeURIComponent(urlPath);
+  } catch {
+    pathname = urlPath;
+  }
+
+  const vercelHeaders = resolveHeadersForPath(headerRules, pathname, { reportOnly });
+  const isStatic = Boolean(resolveDistStaticFile(distDir, pathname));
+  const isSpa = matchesSpaRewrite(spaRewrites, pathname);
+
+  if (isStatic || isSpa) {
+    forward(req, res, previewPort, vercelHeaders);
+    return;
+  }
+
+  const notFoundPath = path.join(distDir, '404.html');
+  const body = fs.existsSync(notFoundPath) ? fs.readFileSync(notFoundPath) : '404 Not Found';
+  res.writeHead(404, {
+    'content-type': 'text/html; charset=utf-8',
+    'cache-control': 'no-cache',
+    ...vercelHeaders,
+  });
+  res.end(body);
 });
+
 proxy.listen(port, '127.0.0.1', () => {
   process.stdout.write(`e2e preview ready ${origin}\n`);
 });

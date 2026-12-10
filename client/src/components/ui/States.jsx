@@ -13,14 +13,14 @@ export function EmptyState({ title, description, actionLabel, onAction }) {
   );
 }
 
-export function ErrorState({ title = 'Something went wrong', description, onRetry }) {
+export function ErrorState({ title = 'Something went wrong', description, onRetry, retryLabel = 'Try again' }) {
   return (
     <div className={`${styles.state} ${styles.error}`}>
       <h3>{title}</h3>
       {description && <p>{description}</p>}
       {onRetry && (
         <Button variant="secondary" onClick={onRetry}>
-          Try again
+          {retryLabel}
         </Button>
       )}
     </div>

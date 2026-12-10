@@ -6,6 +6,7 @@ import Button from '../../components/ui/Button';
 import DataTable from '../../components/ui/DataTable';
 import { Input, Textarea, Select } from '../../components/ui/Field';
 import { Loading } from '../../components/ui/Loading';
+import { ErrorState } from '../../components/ui/States';
 import { useToast } from '../../components/ui/Toast';
 import styles from './AdminPages.module.css';
 
@@ -32,13 +33,20 @@ export default function AdminTalkEditPage() {
   const [regs, setRegs] = useState([]);
   const [speakerForm, setSpeakerForm] = useState({ name: '', designation: '', bio: '' });
   const [loading, setLoading] = useState(!isNew);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    api.getAdminSpeakers().then((res) => setSpeakers(res.data || []));
+    api.getAdminSpeakers()
+      .then((res) => setSpeakers(Array.isArray(res.data) ? res.data : []))
+      .catch((err) => setError(err.message || 'Unable to load speakers'));
     if (isNew) return;
     Promise.all([api.getAdminTalk(id), api.getTalkRegistrations(id)])
       .then(([talkRes, regRes]) => {
         const t = talkRes.data;
+        if (!t || Array.isArray(t)) {
+          setError('This talk is unavailable.');
+          return;
+        }
         setForm({
           ...empty,
           ...t,
@@ -47,8 +55,9 @@ export default function AdminTalkEditPage() {
           videoUrl: t.videoUrl || '',
           coverImage: t.coverImage || '',
         });
-        setRegs(regRes.data || []);
+        setRegs(Array.isArray(regRes.data) ? regRes.data : []);
       })
+      .catch((err) => setError(err.message || 'Unable to load talk'))
       .finally(() => setLoading(false));
   }, [id, isNew]);
 
@@ -93,6 +102,7 @@ export default function AdminTalkEditPage() {
   }
 
   if (loading) return <Loading />;
+  if (error) return <ErrorState description={error} />;
 
   return (
     <div className={styles.stack}>

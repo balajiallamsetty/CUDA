@@ -112,6 +112,11 @@ async function main() {
   const confirm = isTruthy(process.env.DB_CLEANUP_CONFIRM);
   const protectedEmail = normalizeEmail(PROTECTED_EMAIL);
 
+  if (process.env.NODE_ENV === 'production' && !confirm) {
+    console.error('Refusing to clean users in production without DB_CLEANUP_CONFIRM=true');
+    process.exit(1);
+  }
+
   await connectDatabase();
   const dbName = mongoose.connection.name;
 

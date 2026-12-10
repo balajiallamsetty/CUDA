@@ -92,7 +92,7 @@ export const SERVICE_CATALOG = Object.freeze([
     flagship: true,
     category: 'Education',
     order: 0,
-    ctaLabel: 'Start Your Project',
+    ctaLabel: 'Start a project',
     audience: ['B.Tech / B.E. students', 'M.Tech students'],
     process: ['Submit requirement', 'Discussion', 'Build with guidance', 'Docs & demo'],
     faq: [

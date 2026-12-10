@@ -2,9 +2,10 @@ import { test, expect } from '@playwright/test';
 
 test('home page renders Project Assistance hero and navigation', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByText('CUDA Solutions').first()).toBeVisible();
+  await expect(page).toHaveTitle('Student Project Assistance | CUDA Solutions');
+  await expect(page.getByText(/For B\.Tech, B\.E\. and M\.Tech students/i)).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toContainText(
-    'Turn your project idea into a working technical project.',
+    'Build and present your final-year technical project.',
   );
   await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Project Assistance' }).first()).toBeVisible();

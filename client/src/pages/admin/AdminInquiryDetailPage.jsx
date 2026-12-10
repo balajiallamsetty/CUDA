@@ -18,8 +18,15 @@ export default function AdminInquiryDetailPage() {
 
   useEffect(() => {
     api.getAdminInquiry(id)
-      .then((res) => { setItem(res.data); setStatus(res.data.status); })
-      .catch((err) => setError(err.message))
+      .then((res) => {
+        if (!res.data || Array.isArray(res.data)) {
+          setError('This record is unavailable.');
+          return;
+        }
+        setItem(res.data);
+        setStatus(res.data.status);
+      })
+      .catch((err) => setError(err.message || 'Unable to load inquiry'))
       .finally(() => setLoading(false));
   }, [id]);
 

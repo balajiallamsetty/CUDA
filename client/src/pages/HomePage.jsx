@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useEffect, useMemo, useState } from 'react';
+import { SERVICE_SLUGS } from '@vignak/shared';
 import Button from '../components/ui/Button';
 import PageMeta from '../components/common/PageMeta';
 import { PROJECT_ASSISTANCE } from '../data/projectAssistance';
@@ -10,6 +11,7 @@ import { useAuth } from '../context/AuthContext';
 import heroImage from '../assets/hero.png';
 
 const pa = PROJECT_ASSISTANCE;
+const startGuestTo = `/register?next=${encodeURIComponent('/dashboard/requests/new')}&service=${SERVICE_SLUGS.PROJECT_ASSISTANCE}`;
 
 export default function HomePage() {
   const { user } = useAuth();
@@ -32,7 +34,8 @@ export default function HomePage() {
         description: p.description,
         technologies: p.technologies || [],
         image: p.coverImage || '/portfolio/placeholder-web.svg',
-        source: 'cms',
+        client: p.client || '',
+        illustrative: false,
       }));
     }
     return PORTFOLIO_PLACEHOLDERS;
@@ -42,119 +45,100 @@ export default function HomePage() {
     ? portfolioItems
     : portfolioItems.filter((item) => item.category === filter || item.categoryLabel === filter);
 
-  const startTo = user ? '/dashboard/requests/new' : '/register';
+  const startTo = user
+    ? `/dashboard/requests/new?service=${SERVICE_SLUGS.PROJECT_ASSISTANCE}`
+    : startGuestTo;
 
   return (
     <>
       <PageMeta
-        title="CUDA Solutions"
-        description="CUDA Solutions helps B.Tech, B.E., and M.Tech students with project guidance, development assistance, documentation, and demo preparation."
+        title="Student Project Assistance | CUDA Solutions"
+        description="CUDA Solutions helps B.Tech, B.E., and M.Tech students scope, build, document, and present technical projects."
         path="/"
       />
 
-      <section className="hero-min relative isolate overflow-hidden bg-ink text-white">
+      <section className="relative isolate overflow-hidden bg-ink text-white">
         <div className="absolute inset-0" aria-hidden="true">
-          <img src={heroImage} alt="" className="h-full w-full max-w-full object-cover opacity-55" />
-          <div className="absolute inset-0 bg-gradient-to-br from-ink via-ink/85 to-accent/40" />
+          <img src={heroImage} alt="" className="h-full w-full max-w-full object-cover opacity-40" />
+          <div className="absolute inset-0 bg-gradient-to-br from-ink/95 via-ink/85 to-accent/35" />
         </div>
-        <div className="hero-min relative mx-auto flex max-w-container flex-col justify-center px-4 pb-20 pt-[calc(72px+3rem)] sm:px-6">
-          <p className="mb-4 font-display text-4xl text-accent-mist md:text-5xl">{pa.hero.brand}</p>
-          <h1 className="max-w-3xl !text-white md:!text-5xl lg:!text-6xl">{pa.hero.headline}</h1>
-          <p className="mt-5 max-w-xl text-lg text-white/80">{pa.hero.support}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
+        <div className="relative mx-auto flex max-w-container flex-col justify-center px-4 pb-16 pt-[calc(72px+2.5rem)] sm:px-6 md:pb-20 md:pt-[calc(72px+3.5rem)]">
+          <p className="mb-3 text-sm font-semibold tracking-wide text-accent-mist">
+            {pa.hero.audienceTag}
+          </p>
+          <h1 className="max-w-3xl !text-white md:!text-5xl lg:!text-6xl">
+            {pa.hero.headline}
+          </h1>
+          <p className="mt-4 max-w-xl text-lg text-white/85">
+            {pa.hero.support}
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-4">
             <Button as={Link} to={startTo} variant="inverse" size="lg">
               {pa.hero.primaryCta.label}
             </Button>
-            <Button as={Link} to={pa.hero.secondaryCta.to} variant="outlineInverse" size="lg">
+            <Link
+              to={pa.hero.secondaryCta.to}
+              className="inline-flex min-h-11 items-center rounded-md px-3 text-base font-semibold text-white/95 underline decoration-white/50 underline-offset-4 transition hover:text-white hover:decoration-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
+            >
               {pa.hero.secondaryCta.label}
-            </Button>
-            {!user && (
-              <Button as={Link} to="/register" variant="outlineInverse" size="lg">
-                Create Account
-              </Button>
-            )}
+            </Link>
           </div>
         </div>
       </section>
 
       <section className="border-b border-line-soft bg-white py-14">
-        <div className="mx-auto grid max-w-container gap-6 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-5">
-          {pa.values.map((item) => (
-            <article key={item.title}>
-              <h2 className="!font-sans !text-base !font-semibold">{item.title}</h2>
-              <p className="mt-2 text-sm">{item.text}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="bg-accent-panel py-20">
         <div className="mx-auto max-w-container px-4 sm:px-6">
-          <p className="eyebrow">Project Assistance</p>
-          <h2 className="max-w-2xl">A clear path from idea to demo-ready project.</h2>
-          <p className="lead mt-3">
-            Structured help for final-year and postgraduate technical projects — without inventing outcomes or guaranteed marks.
-          </p>
-          <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {pa.process.map((step) => (
-              <li key={step.step} className="rounded-2xl border border-line-soft bg-white p-5 shadow-soft">
-                <span className="text-sm font-semibold text-accent">Step {step.step}</span>
-                <h3 className="mt-2 !font-sans !text-lg">{step.title}</h3>
-                <p className="mt-2 text-sm">{step.text}</p>
-              </li>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
+            {pa.values.map((item) => (
+              <article key={item.title}>
+                <h2 className="!font-sans !text-base !font-semibold">{item.title}</h2>
+                <p className="mt-1.5 text-sm">{item.text}</p>
+              </article>
             ))}
-          </ol>
-          <div className="mt-8">
-            <Button as={Link} to="/project-assistance">Explore Project Assistance</Button>
+          </div>
+
+          <div className="mt-10 border-t border-line-soft pt-8">
+            <h2 className="!font-sans !text-lg !font-semibold">Project domains</h2>
+            <p className="mt-1 text-sm text-slate-vignak">
+              Select a domain to see scope examples and supported stacks.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {PROJECT_CATEGORIES.map((cat) => (
+                <Link
+                  key={cat.id}
+                  to={`/project-assistance/domains/${cat.id}`}
+                  className={`inline-flex min-h-11 items-center rounded-full border px-3.5 py-2 text-xs font-semibold transition hover:border-accent ${cat.color}`}
+                >
+                  {cat.title}
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="py-20">
-        <div className="mx-auto max-w-container px-4 sm:px-6">
-          <p className="eyebrow">Who we help</p>
-          <h2>Built for students who need technical project support.</h2>
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-            {pa.audiences.map((item) => (
-              <li key={item} className="rounded-xl border border-line-soft bg-white px-4 py-3 text-sm font-medium shadow-soft">
-                {item}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-8 flex flex-wrap gap-2">
-            {PROJECT_CATEGORIES.map((cat) => (
-              <Link
-                key={cat.id}
-                to={`/project-assistance/domains/${cat.id}`}
-                className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${cat.color}`}
-              >
-                {cat.title}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="border-y border-line-soft bg-white py-20">
+      <section className="border-b border-line-soft bg-surface py-16">
         <div className="mx-auto max-w-container px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="eyebrow">Portfolio</p>
               <h2>Sample project directions</h2>
-              <p className="lead mt-2">
+              <p className="mt-2 max-w-2xl text-base text-slate-vignak">
                 {cmsProjects.length > 0
-                  ? 'Published work from CUDA Solutions.'
-                  : 'Illustrative placeholders until published case studies are available.'}
+                  ? 'Published client work from CUDA Solutions.'
+                  : 'Illustrative projects showing typical problem scopes and technology stacks.'}
               </p>
             </div>
             <Button as={Link} to="/portfolio" variant="secondary">View portfolio</Button>
           </div>
+
           {cmsProjects.length === 0 && (
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-5 flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => setFilter('all')}
-                className={`rounded-full px-3 py-1.5 text-xs font-semibold ${filter === 'all' ? 'bg-accent text-white' : 'bg-line-soft text-ink'}`}
+                className={`min-h-11 rounded-full px-4 py-2 text-xs font-semibold transition ${
+                  filter === 'all' ? 'bg-accent text-white' : 'border border-line bg-white text-ink hover:border-ink'
+                }`}
               >
                 All
               </button>
@@ -163,25 +147,39 @@ export default function HomePage() {
                   key={cat.id}
                   type="button"
                   onClick={() => setFilter(cat.id)}
-                  className={`rounded-full px-3 py-1.5 text-xs font-semibold ${filter === cat.id ? 'bg-accent text-white' : 'bg-line-soft text-ink'}`}
+                  className={`min-h-11 rounded-full px-4 py-2 text-xs font-semibold transition ${
+                    filter === cat.id ? 'bg-accent text-white' : 'border border-line bg-white text-ink hover:border-ink'
+                  }`}
                 >
                   {cat.title}
                 </button>
               ))}
             </div>
           )}
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+
+          <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.slice(0, 6).map((item) => (
               <Link
                 key={item.id}
                 to={`/portfolio/${item.slug}`}
-                className="min-w-0 overflow-hidden rounded-2xl border border-line-soft bg-surface shadow-soft transition hover:-translate-y-0.5 hover:shadow-card"
+                className="min-w-0 overflow-hidden rounded-2xl border border-line-soft bg-white shadow-soft transition hover:-translate-y-0.5 hover:shadow-card"
               >
                 <img src={item.image} alt="" className="h-40 w-full max-w-full object-cover" />
                 <div className="p-5">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-accent">{item.categoryLabel}</p>
-                  <h3 className="mt-1 !font-sans !text-lg">{item.title}</h3>
-                  <p className="mt-2 line-clamp-2 text-sm">{item.description}</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {item.illustrative ? (
+                      <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent-hover">
+                        Illustrative project
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-line-soft px-2.5 py-0.5 text-xs font-semibold text-ink-soft">
+                        {item.client ? `Client: ${item.client}` : 'Client project'}
+                      </span>
+                    )}
+                    <span className="text-xs font-semibold uppercase tracking-wide text-accent">{item.categoryLabel}</span>
+                  </div>
+                  <h3 className="mt-2 !font-sans !text-lg">{item.title}</h3>
+                  <p className="mt-1.5 line-clamp-2 text-sm">{item.description}</p>
                 </div>
               </Link>
             ))}
@@ -189,56 +187,48 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="py-14">
+      <section className="bg-accent-panel py-16">
         <div className="mx-auto max-w-container px-4 sm:px-6">
-          <p className="eyebrow">All services</p>
-          <h2>Beyond Project Assistance.</h2>
-          <p className="mt-2 max-w-xl text-sm text-slate-vignak">
-            Same account for web, AI, campus, events, and business delivery.
+          <h2>What happens after you submit a project brief</h2>
+          <p className="lead mt-2">
+            Submit your topic once, align on scope and deliverables, and track milestones in your dashboard.
           </p>
-          <div className="mt-6">
-            <Button as={Link} to="/services" size="lg">Browse all services</Button>
-          </div>
-          <div className="mt-6 grid gap-3 md:grid-cols-3">
-            {[
-              { title: 'Web & digital', text: 'Sites and applications for teams beyond academic projects.', to: '/services/web-development' },
-              { title: 'AI solutions', text: 'Custom AI systems with measured results — no invented accuracy claims.', to: '/services/ai-solutions' },
-              { title: 'Talks', text: 'Sessions on technology, careers, and practical building.', to: '/talks' },
-            ].map((item) => (
-              <Link key={item.to} to={item.to} className="border-b border-line-soft pb-3 hover:border-accent/40">
-                <h3 className="!font-sans !text-lg">{item.title}</h3>
-                <p className="mt-1 text-sm">{item.text}</p>
-              </Link>
+          <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {pa.inquiryFlow.map((step) => (
+              <li key={step.step} className="rounded-2xl border border-line-soft bg-white p-5 shadow-soft">
+                <span className="text-sm font-semibold text-accent">Step {step.step}</span>
+                <h3 className="mt-1.5 !font-sans !text-lg">{step.title}</h3>
+                <p className="mt-2 text-sm">{step.text}</p>
+              </li>
             ))}
-          </div>
-          <p className="mt-8 max-w-2xl text-sm text-muted">{pa.ecosystemNote}</p>
-        </div>
-      </section>
-
-      <section className="border-y border-line-soft bg-accent-panel py-14">
-        <div className="mx-auto max-w-container px-4 sm:px-6">
-          <p className="eyebrow">Why CUDA Solutions</p>
-          <h2>Structured help without over-promising outcomes.</h2>
-          <div className="mt-6 grid gap-4 md:grid-cols-3">
-            {[
-              ['Clear intake', 'Submit requirements once, track request status, then move into a real project.'],
-              ['Transparent progress', 'Milestones and progress come from delivery state — not marketing CRM labels.'],
-              ['Broader ecosystem', 'Project Assistance is flagship today; web, talks, and future services share one platform.'],
-            ].map(([title, text]) => (
-              <article key={title} className="border-b border-line-soft pb-4 md:border-0 md:pb-0">
-                <h3 className="!font-sans !text-lg">{title}</h3>
-                <p className="mt-2 text-sm">{text}</p>
-              </article>
-            ))}
+          </ol>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button as={Link} to={startTo}>Start a project</Button>
+            <Button as={Link} to="/project-assistance" variant="secondary">Explore project assistance</Button>
           </div>
         </div>
       </section>
 
-      <section className="py-20">
+      <section className="border-b border-line-soft bg-white py-14">
+        <div className="mx-auto flex max-w-container flex-col justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center">
+          <div className="max-w-2xl">
+            <h2>Services for teams and campuses</h2>
+            <p className="mt-2 text-base text-slate-vignak">
+              Need a website, portal, or web application for a startup, college department, or business? Web Development
+              &amp; Digital Solutions is open for requests alongside student Project Assistance.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Button as={Link} to="/services">Explore services</Button>
+            <Button as={Link} to="/services/web-development" variant="secondary">Web Development</Button>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-16">
         <div className="mx-auto max-w-container px-4 sm:px-6">
-          <p className="eyebrow">FAQ</p>
           <h2>Common questions</h2>
-          <div className="mt-8 grid gap-4">
+          <div className="mt-6 grid gap-3">
             {pa.faqs.map((faq) => (
               <details key={faq.q} className="rounded-xl border border-line-soft bg-white p-5 shadow-soft">
                 <summary className="cursor-pointer font-semibold text-ink">{faq.q}</summary>
@@ -249,15 +239,15 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="bg-ink py-20 text-white">
+      <section className="bg-ink py-16 text-white">
         <div className="mx-auto max-w-container px-4 text-center sm:px-6">
           <h2 className="!text-white">Ready to start your project?</h2>
-          <p className="mx-auto mt-3 max-w-xl text-white/75">
-            Create an account, submit your requirement, and track updates in your dashboard.
+          <p className="mx-auto mt-3 max-w-xl text-white/80">
+            Create an account to submit a tracked project brief, or send a general question to our team.
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Button as={Link} to={startTo} variant="inverse" size="lg">Start Your Project</Button>
-            <Button as={Link} to="/project-assistance" variant="outlineInverse" size="lg">Learn more</Button>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Button as={Link} to={startTo} variant="inverse" size="lg">Start a project</Button>
+            <Button as={Link} to="/contact" variant="outlineInverse" size="lg">Contact us</Button>
           </div>
         </div>
       </section>

@@ -27,7 +27,7 @@ function DashboardNav({ links, onNavigate }) {
         >
           <span className="block">{link.label}</span>
           {link.hint && (
-            <span className="mt-0.5 block text-[11px] font-medium leading-snug text-muted">{link.hint}</span>
+            <span className="mt-0.5 block text-xs font-medium leading-snug text-muted">{link.hint}</span>
           )}
         </NavLink>
       ))}
@@ -117,7 +117,7 @@ export default function DashboardLayout() {
             </aside>
           </>
         )}
-        <main id="main-content" tabIndex={-1}>
+        <main id="main-content" className="min-w-0" tabIndex={-1}>
           <Outlet />
         </main>
       </div>

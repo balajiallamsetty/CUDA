@@ -6,7 +6,7 @@ export default function GiftsPage() {
     <>
       <PageMeta
         title="Customized Gifts"
-        description="Branded notebooks, certificates, badges, ID cards and merchandise from Vignak Solutions."
+        description="Branded notebooks, certificates, badges, ID cards and merchandise from CUDA Solutions."
         path="/customized/gifts" />
     <ServiceDetail
       eyebrow="Customized Gifts"

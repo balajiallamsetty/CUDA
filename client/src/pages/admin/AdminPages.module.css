@@ -34,6 +34,8 @@
   border: 1px solid var(--color-line-soft);
   border-radius: var(--radius-lg);
   padding: 1.25rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .bars {
@@ -65,6 +67,11 @@
 .stack {
   display: grid;
   gap: 1rem;
+  min-width: 0;
+}
+
+.stack > * {
+  min-width: 0;
 }
 
 .actions {

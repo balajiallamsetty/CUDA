@@ -4,7 +4,20 @@ Generated from `tests/e2e/harness/captureAudit.mjs`. Inline `p a` links are exem
 
 **Before screenshots** in `docs/ui/before/` are the production build of merge-base `bb21881` (public routes), taken after the route chunk replaced the suspense fallback. The earlier post-polish set was replaced. Authenticated before-shots: **Not verified**.
 
-Summary of the 604 detector rows: 382 are 12px meta text (`text-xs` eyebrows, badges, and hints). 222 are desktop nav links at 1024, 1280, and 1440 measuring about 36px tall. Those links are the existing `lg` navigation, which this close-out leaves in place. No horizontal overflow rows were recorded. Mobile widths did not record tap-target failures.
+## Follow-up (2026-11-12)
+
+Source on `ui-docs-polish` now sets desktop primary nav links to `min-h-11` (44px) from `lg`, and `--text-xs` / Tailwind `text-xs` to 0.875rem (14px). Dashboard hints and portfolio tech chips use `text-xs`. A full `RESPONSIVE_AUDIT=1` screenshot recapture of the 604 detector rows was **Not verified**.
+
+| Check | Result |
+|------|--------|
+| Chromium overflow + axe on every dashboard and admin route at 360 and 1280 (`tests/e2e/routeCoverage.spec.js`) | Passed (1.4m). Routes from `tests/e2e/routes.manifest.json` (12 user, 19 admin). |
+| WebKit overflow + axe on `/dashboard`, `/dashboard/requests`, `/dashboard/projects/:id`, `/admin/dashboard`, `/admin/leads` at 360 and 1280 | Passed (36.9s). |
+| Lazy-route Suspense / empty / error at 360 and 1280 (`tests/e2e/states.spec.js`, `forceState`) | Passed. |
+| Session bootstrap timeout, retry, Retry button (`tests/e2e/sessionBootstrap.spec.js`) | Passed (API abort, 503, 30s delay, 401). |
+| Desktop visual vs `docs/ui/before` top 844px (`tests/e2e/visual.spec.js`) | Passed. Ratios: home-1280 0.14%, contact-1280 0.22%, login-1280 0.34%, home-1440 0.12%, contact-1440 0.19%, login-1440 0.30%. All under the 2% ceiling. Intentional deltas: 44px desktop nav, 14px meta text, earlier footer/field/safe-area polish. |
+| Detector recapture of the 604 12px / ~36px rows below | **Not verified** |
+
+Summary of the 604 detector rows: 382 are 12px meta text (`text-xs` eyebrows, badges, and hints). 222 are desktop nav links at 1024, 1280, and 1440 measuring about 36px tall. Those links are the existing `lg` navigation, which this close-out leaves in place. No horizontal overflow rows were recorded. Mobile widths did not record tap-target failures. The table below is the original capture; do not treat those rows as re-measured after the 44px / 14px source change.
 
 | Page | Width | Issue | Selector | Shot | Severity | Status |
 |---|---:|---|---|---|---|---|

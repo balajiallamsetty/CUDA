@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { isStaffRole } from '@vignak/shared';
+import { isStaffRole, SERVICE_CATALOG } from '@vignak/shared';
 import Button from '../components/ui/Button';
 import { Input } from '../components/ui/Field';
 import Logo from '../components/brand/Logo';
@@ -43,6 +43,8 @@ export default function LoginPage() {
   }
 
   const registerLink = `/register${searchParams.toString() ? `?${searchParams.toString()}` : ''}`;
+  const serviceSlug = searchParams.get('service');
+  const selectedService = serviceSlug ? SERVICE_CATALOG.find((s) => s.slug === serviceSlug) : null;
 
   return (
     <div className="min-h-screen min-h-[100dvh] bg-accent-panel px-4 py-16">
@@ -51,7 +53,11 @@ export default function LoginPage() {
         <Logo className="mb-6" />
         <p className="eyebrow">Account</p>
         <h1 className="!text-3xl">Log in</h1>
-        <p className="lead mb-6">Access your requests, projects, and messages.</p>
+        <p className="lead mb-6">
+          {selectedService
+            ? `Log in to continue to your ${selectedService.title} request.`
+            : 'Access your requests, projects, and messages.'}
+        </p>
         <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
           <Input label="Email" type="email" name="email" autoComplete="username" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           <Input label="Password" type="password" name="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />

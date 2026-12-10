@@ -10,6 +10,7 @@ export function Input({ label, id, error, hint, className = '', ...props }) {
       {label && <span className="text-sm font-semibold text-ink">{label}</span>}
       <input
         id={inputId}
+        aria-invalid={Boolean(error) || undefined}
         className={controlClass(error)}
         {...props}
       />
@@ -26,6 +27,7 @@ export function Textarea({ label, id, error, hint, className = '', ...props }) {
       {label && <span className="text-sm font-semibold text-ink">{label}</span>}
       <textarea
         id={inputId}
+        aria-invalid={Boolean(error) || undefined}
         className={`min-h-[120px] w-full rounded-md border bg-white px-3 py-2.5 text-base text-ink shadow-soft ${
           error ? 'border-danger' : 'border-line'
         }`}
@@ -44,6 +46,7 @@ export function Select({ label, id, error, hint, children, className = '', ...pr
       {label && <span className="text-sm font-semibold text-ink">{label}</span>}
       <select
         id={inputId}
+        aria-invalid={Boolean(error) || undefined}
         className={controlClass(error)}
         {...props}
       >

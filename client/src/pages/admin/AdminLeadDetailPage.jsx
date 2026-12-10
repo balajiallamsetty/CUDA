@@ -28,6 +28,10 @@ export default function AdminLeadDetailPage() {
       api.getAdminUsers({ limit: 100 }).catch(() => ({ data: [] })),
     ])
       .then(([leadRes, usersRes]) => {
+        if (!leadRes.data || Array.isArray(leadRes.data)) {
+          setError('This record is unavailable.');
+          return;
+        }
         setLead(leadRes.data);
         setStatus(leadRes.data.status);
         setAssignedTo(leadRes.data.assignedTo?._id || leadRes.data.assignedTo || '');

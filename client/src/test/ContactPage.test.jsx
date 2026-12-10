@@ -27,11 +27,16 @@ describe('ContactPage', () => {
     vi.mocked(api.createContact).mockResolvedValue({ success: true });
   });
 
-  it('renders the contact form', () => {
+  it('renders choice between general question and project brief, optional phone label, and privacy link', () => {
     renderContact();
     expect(screen.getByRole('heading', { name: /tell us what you are working on/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /general question/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /project brief/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/name/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/phone \(optional\)/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/message/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /privacy policy/i })).toHaveAttribute('href', '/privacy');
+    expect(screen.getByRole('link', { name: /whatsapp/i })).toBeInTheDocument();
   });
 
   it('shows validation errors when required fields are empty', async () => {

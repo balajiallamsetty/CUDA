@@ -34,7 +34,7 @@ test.describe('responsive public pages', () => {
     await expect(page.getByRole('navigation', { name: 'Mobile' })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('navigation', { name: 'Mobile' })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Start Your Project' }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Start a project' }).first()).toBeVisible();
   });
 });
 

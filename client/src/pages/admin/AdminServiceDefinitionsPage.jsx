@@ -136,7 +136,7 @@ export default function AdminServiceDefinitionsPage() {
           <p className={styles.sub}>Activate services and edit workflow fields / milestones.</p>
         </div>
       </header>
-      <div className={styles.twoCol || undefined} style={{ display: 'grid', gap: '1.5rem', gridTemplateColumns: 'minmax(220px, 280px) 1fr' }}>
+      <div className="grid min-w-0 gap-6 md:grid-cols-[minmax(220px,280px)_1fr]">
         <aside className={styles.panel}>
           <ul className={styles.list || undefined} style={{ listStyle: 'none', padding: 0, margin: 0 }}>
             {items.map((item) => (

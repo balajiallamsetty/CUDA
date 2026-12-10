@@ -6,13 +6,13 @@ export default function WebServicesPage() {
     <>
       <PageMeta
         title="Web Services"
-        description="Business, college, startup and portfolio websites plus web applications from Vignak Solutions."
+        description="Business, college, startup and portfolio websites plus web applications from CUDA Solutions."
         path="/solutions/web-services" />
     <ServiceDetail
       eyebrow="Web Services"
       title="Websites and applications that represent you accurately."
       problem="Many organizations outgrow outdated sites, unclear messaging, or fragile tools that cannot support enquiries and operations."
-      solution="Vignak designs and builds modern web experiences — from marketing sites to applications — with clear information architecture and maintainable engineering."
+      solution="CUDA Solutions designs and builds modern web experiences — from marketing sites to applications — with clear information architecture and maintainable engineering."
       services={[
         'Business websites',
         'College websites',
