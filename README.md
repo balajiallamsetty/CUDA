@@ -100,3 +100,4 @@ Production **hard-fails** without a 32+ `JWT_SECRET`, `MONGODB_URI`, and `CLIENT
 | Production hardening (security, CI, sweeps) | Done on `hardening/production-ready` |
 | UI polish + documentation | This branch (`ui-docs-polish`) |
 | Joy Box / new products | **Not started** |
+<!-- Production deployment update -->
