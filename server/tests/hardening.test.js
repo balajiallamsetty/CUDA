@@ -223,6 +223,7 @@ describe('SEC-009 path traversal', () => {
   it('rejects storage keys that escape the upload root', () => {
     expect(() => storageService.absolutePath('..\\..\\windows\\win.ini')).toThrow();
     expect(() => storageService.absolutePath('../../etc/passwd')).toThrow();
+    expect(() => storageService.absolutePath('../uploads-escape/secret.txt')).toThrow();
   });
 });
 
