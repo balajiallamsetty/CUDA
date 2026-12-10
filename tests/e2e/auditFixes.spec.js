@@ -123,7 +123,7 @@ test.describe('Audit findings regression checks', () => {
     const unique = Date.now();
     await page.getByLabel('Full name').fill('Test Student');
     await page.getByLabel('Email').fill(`student.${unique}@example.test`);
-    await page.getByLabel('Password', { exact: true }).fill('StudentPass!1234');
+    await page.locator('input[name="password"]').fill('StudentPass!1234');
     await page.getByLabel('Confirm password').fill('StudentPass!1234');
     await page.getByRole('button', { name: 'Create Account' }).click();
 

@@ -58,7 +58,7 @@ jobs:
         continue-on-error: false
 
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium firefox webkit
 
       - name: E2E
         run: npm run test:e2e
