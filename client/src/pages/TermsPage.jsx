@@ -33,7 +33,10 @@ export default function TermsPage() {
           Submitting a form does not create a binding contract. We will confirm next steps after reviewing your enquiry.
         </p>
         <h3>Contact</h3>
-        <p>Questions about these terms: {SITE.email}</p>
+        <p>
+          Questions about these terms:{' '}
+          <a className="font-semibold text-accent underline" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        </p>
       </Section>
     </>
   );

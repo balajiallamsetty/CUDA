@@ -90,8 +90,8 @@ export function logout() {
   return request('/api/auth/logout', { method: 'POST' });
 }
 
-export function getMe() {
-  return request('/api/auth/me');
+export function getMe(options = {}) {
+  return request('/api/auth/me', options);
 }
 
 export function getMyProfile() {

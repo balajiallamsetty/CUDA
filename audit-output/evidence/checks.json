@@ -1,0 +1,112 @@
+{
+ "/": {
+  "body": "CUDA Solutions\n\nTurn your project idea into a working technical project.\n\nTechnical guidance, development assistance, documentation support, and demo preparation for B.Tech, B.E., and M.Tech students.\n\nStart Your Project\nExplore Project Assistance\nCreate Account\nProject Guidance\n\nClarify scope, architecture, and a realistic build plan.\n\nTechnical Development\n\nHands-on help implementing web, full-stack, and AI features.\n\nAI / ML Assistance\n\nSupport for models, pipelines, evaluation, and integration.\n\nDocumentation Support\n\nStructure reports, diagrams, and submission-ready write-ups.\n\nPresentation & Demo\n\nPrepare slides, talking points, and a clean demo walkthrough.\n\nPROJECT ASSISTANCE\n\nA clear path from idea to demo-ready project.\n\nStructured help for final-year and postgraduate technical projects \u2014 without inventing outcomes or guaranteed marks.\n\nStep 1\nCreate your account\n\nRegister with your student details.\n\nStep 2\nSubmit your requirement\n\nShare idea, category, stack preference, and timeline.\n\nStep 3\nDiscuss & plan\n\nAlign on scope, tech choices, and milestones.\n\nStep 4\nBuild with guidance\n\nDevelop features with technical assistance.\n\nStep 5\nTest & refine\n\nDebug, validate flows, and harden the demo path.\n\nStep 6\nDocument & present\n\nFinalize docs, slides, and presentation readiness.\n\nExplore Project Assistance\n\nWHO WE HELP\n\nBuilt for students who need technical project support.\nB.Tech / B.E. 4th-year students\nM.Tech students\nStudents needing academic project development help\nStudents seeking technical consultation and demos\nGenerative AI\nAI Agents / Agentic AI\nAI & Machine Learning\nDeep Learning\nNLP\nData Science\nWeb Development\nFull Stack Development\nCloud Computing\nCybersecurity\nComputer Vision\nIoT / Software Projects\nSoftware Engineering\n\nPORTFOLIO\n\nSample project directions\n\nIllustrative placeholders until published case studies are available.\n\nView portfolio\nAll\nGenerative AI\nAI Agents / Agentic AI\nAI & Machine Learning\nDeep Learning\nNLP\nData Science\n\nAI & MACHINE LEARNING\n\nSmart Attendance Assistant\n\nConcept sample: face-assisted attendance logging with a simple admin review panel.\n\nGENERATIVE AI\n\nCourse Assistant RAG Demo\n\nConcept sample: retrieval-augmented Q&A over course notes for a demo walkthrough.\n\nAI AGENTS / AGENTIC AI\n\nResearch Agent Demo\n\nConcept sample: multi-step agent that plans tasks and calls tools in a sandbox.\n\nFULL STACK DEVELOPMENT\n\nCampus Services Portal\n\nConcept sample: student requests, role-based access, and status tracking.\n\nNLP\n\nFeedback Sentiment Lab\n\nConcept sample: classify course feedback and visualize theme clusters.\n\nCLOUD COMPUTING\n\nLab Inventory Cloud\n\nConcept sample: track lab assets with cloud-hosted API and dashboards.\n\nALL SERVICES\n\nBeyond Project Assistance.\n\nSame account for web, AI, campus, events, and business delivery.\n\nBrowse all services\nWeb & digital\n\nSites and applications for teams beyond academic projects.\n\nAI solutions\n\nCustom AI systems with measured results \u2014 no invented accuracy claims.\n\nTalks\n\nSessions on technology, careers, and practical building.\n\nProject Assistance is our focus today. CUDA Solutions continues to grow other services and future ecosystem products \u2014 introduced carefully when ready.\n\nWHY CUDA SOLUTIONS\n\nStructured help without over-promising outcomes.\nClear intake\n\nSubmit requirements once, track request status, then move into a real project.\n\nTransparent progress\n\nMilestones and progress come from delivery state \u2014 not marketing CRM labels.\n\nBroader ecosystem\n\nProject Assistance is flagship today; web, talks, and future services share one platform.\n\nFAQ\n\nCommon questions\nWhat is Project Assistance?\nWho is it for?\nDo I need an account?\nWhat technologies do you support?\nReady to start your project?\n\nCreate an account, submit your requirement, and track updates in your dashboard.\n\nStart Your Project\nLearn more",
+  "buttons": [
+   "",
+   "All",
+   "Generative AI",
+   "AI Agents / Agentic AI",
+   "AI & Machine Learning",
+   "Deep Learning",
+   "NLP",
+   "Data Science"
+  ],
+  "desc": "CUDA Solutions helps B.Tech, B.E., and M.Tech students with project guidance, development assistance, documentation, and demo preparation.",
+  "schema": 0,
+  "og": 1,
+  "firstFocus": "<a class=\"skip-link\" href=\"#main-content\">Skip to content</a>",
+  "menuOpened": "true",
+  "menuAfterEsc": "true"
+ },
+ "/contact": {
+  "body": "CONTACT\n\nTell us what you are working on.\n\nReach the CUDA Solutions team for project questions, partnerships, or Talks. Prefer a structured brief? Use Start a Project.\n\ncudasolutionstech@gmail.com\n\n+91 78427 04429 \u00b7 WhatsApp\n\nVadlamudi, Guntur, Andhra Pradesh, 522213, India\n\nName\nEmail\nPhone\nSubject\nMessage\nSend message",
+  "buttons": [
+   "",
+   "Send message"
+  ],
+  "desc": "Contact CUDA Solutions \u2014 questions, partnerships, and general inquiries.",
+  "schema": 0,
+  "og": 1,
+  "fields": [
+   [
+    "name",
+    true,
+    "Name",
+    false
+   ],
+   [
+    "email",
+    true,
+    "Email",
+    false
+   ],
+   [
+    "phone",
+    false,
+    "Phone",
+    true
+   ],
+   [
+    "subject",
+    true,
+    "Subject",
+    false
+   ],
+   [
+    "message",
+    true,
+    "Message",
+    false
+   ],
+   [
+    "company_website",
+    false,
+    null,
+    true
+   ]
+  ]
+ },
+ "/portfolio/smart-attendance-assistant": {
+  "body": "Illustrative sample\n\nAI & MACHINE LEARNING\n\nSmart Attendance Assistant\n\nConcept sample: face-assisted attendance logging with a simple admin review panel.\n\nTechnologies\nPython\nOpenCV\nFlask\nSQLite\nProblem\n\nManual attendance is slow and error-prone for lab sessions.\n\nSolution\n\nA demo pipeline that captures faces and stores attendance records for review.\n\nThis is a concept sample for portfolio browsing \u2014 not a claim of completed client delivery.\n\nStart Your Project\nBack to portfolio",
+  "buttons": [
+   ""
+  ],
+  "desc": "Concept sample: face-assisted attendance logging with a simple admin review panel.",
+  "schema": 0,
+  "og": 1
+ },
+ "/talks": {
+  "body": "TALKS\n\nConversations that connect technology, learning and people.\n\nAlongside Project Assistance, Talks bring practitioners and communities together for practical discussions \u2014 on campus and online.\n\nNo talks published yet\n\nCheck back soon for upcoming conversations.",
+  "buttons": [
+   ""
+  ],
+  "desc": "Conversations that connect technology, learning and people \u2014 on campus and online.",
+  "schema": 0,
+  "og": 1
+ },
+ "/services": {
+  "body": "SERVICES\n\nOne platform. Multiple service lines.\n\nProject Assistance remains our flagship for students. Explore additional services when your team or campus needs digital delivery.\n\nLoading services\u2026",
+  "buttons": [
+   ""
+  ],
+  "desc": "Project Assistance and the full CUDA Solutions service catalog \u2014 web, AI, campus, events, and more.",
+  "schema": 0,
+  "og": 1
+ },
+ "/robots.txt": [
+  200,
+  "text/plain; charset=utf-8",
+  "User-agent: *\nAllow: /\n\nDisallow: /admin/\n\nSitemap: https://vignak.solutions/sitemap.xml\n"
+ ],
+ "/sitemap.xml": [
+  200,
+  "application/xml",
+  "This XML file does not appear to have any style information associated with it. The document tree is shown below.\n\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n<url>\n<loc>https://vignak.solutions/</loc>\n</url>\n<url>\n<loc>https://vignak.solutions/project-assistance</loc>\n</url>\n<url>\n<loc>https://vignak.solutions/project-assistance/domains/generative-ai</loc>\n</url>\n<url>\n<loc>https://vignak.solutions/project-assistance/domains/ai-agents</loc>\n</url>\n<url>\n<loc>https://vignak.solutions/project-assistance/domains/ai-ml</loc>\n</url>\n<url>\n<loc>https://vignak.solutions/project-assistance/domains/full-stack</loc>\n</url>\n<url>\n<loc>https://vignak.solutions/services</loc>\n</url>\n<url>\n<loc>https://vignak.solutions/services/project-assistance</loc>\n</url>\n<url>\n<loc>https://vignak.solutions/services/web-development</loc>\n</url>\n<url>\n<loc>https://vignak.solutions/services/ai-solutions</loc>\n</url>\n<url>\n<loc>https://vignak.solutions/services/ai-automation</loc>\n</url>\n<url>\n<loc>https://vignak.solutions/services/ai-chatbots</loc>\n</url>\n<url>\n<loc>https://vignak.solutions/ser"
+ ],
+ "/cuda-audit-missing-page": [
+  200,
+  "text/html; charset=utf-8",
+  "Skip to content\nStart Your Project\n\n404\n\nPage not found\n\nThe page you requested does not exist or has moved.\n\nGo homeContact\n\nWhere Ideas Become Excellence.\n\nVadlamudi, Guntur, Andhra Pradesh, 522213, India\n\ncudasolutionstech@gmail.com\n+91 78427 04429 \u00b7 WhatsApp\nInstagram\nLinkedIn\n\nExplore\n\nProject Assistance\nPortfolio\nTalks\nServices\n\nAccount\n\nCreate Account\nLog in\nDashboard\nAbout\nContact\nPrivacy\nTerms\n\n\u00a9 2026 CUDA Solutions. All rights reserved.\n\ncudasolutionstech@gmail.com"
+ ],
+ "http": 308
+}

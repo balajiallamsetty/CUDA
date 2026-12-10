@@ -26,8 +26,14 @@ export default function MyProjectDetailPage() {
   const load = useCallback(() => {
     setLoading(true);
     api.getMyWorkProject(id)
-      .then((res) => setBundle(res.data))
-      .catch((err) => setError(err.message))
+      .then((res) => {
+        if (!res.data || Array.isArray(res.data) || !res.data.project) {
+          setError('This record is unavailable.');
+          return;
+        }
+        setBundle(res.data);
+      })
+      .catch((err) => setError(err.message || 'Unable to load project'))
       .finally(() => setLoading(false));
   }, [id]);
 

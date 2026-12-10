@@ -27,7 +27,8 @@ Mobile-first. Do not hide sections to “fit” a phone. Desktop (`lg` / 1280+) 
 
 ## Navigation
 
-- Public Navbar: hamburger below `lg`, Escape, focus trap, close on route change, 44px control.
+- Public Navbar: hamburger below `lg`, Escape, focus trap, close on route change, 44px control. Desktop nav links are `min-h-11` (44px) from `lg` up.
+- Meta text (`--text-xs` and Tailwind `text-xs`) is 0.875rem (14px).
 - Dashboard: off-canvas drawer below `lg`; `lg:grid-cols-[220px_1fr]` unchanged.
 - Admin: existing off-canvas; `aria-expanded`, overlay, Escape, scroll lock, `dvh`.
 

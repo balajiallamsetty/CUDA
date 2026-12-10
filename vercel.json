@@ -10,15 +10,21 @@
         { "key": "X-Frame-Options", "value": "DENY" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
-        { "key": "Strict-Transport-Security", "value": "max-age=15552000; includeSubDomains" },
+        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains" },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'"
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://cuda-v8ms.onrender.com; object-src 'none'; frame-ancestors 'none'; base-uri 'self'"
         }
       ]
     },
     {
       "source": "/reset-password",
+      "headers": [
+        { "key": "Referrer-Policy", "value": "no-referrer" }
+      ]
+    },
+    {
+      "source": "/admin/reset-password",
       "headers": [
         { "key": "Referrer-Policy", "value": "no-referrer" }
       ]
@@ -35,9 +41,64 @@
       "source": "/api/:path*",
       "destination": "https://cuda-v8ms.onrender.com/api/:path*"
     },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+    { "source": "/project-assistance", "destination": "/index.html" },
+    { "source": "/project-assistance/domains/:domainId(generative-ai|ai-agents|ai-ml|deep-learning|nlp|data-science|web|full-stack|cloud|cybersecurity|computer-vision|iot|software-engineering)", "destination": "/index.html" },
+    { "source": "/about", "destination": "/index.html" },
+    { "source": "/services", "destination": "/index.html" },
+    { "source": "/services/coming-soon", "destination": "/index.html" },
+    { "source": "/services/:slug([^./]+)", "destination": "/index.html" },
+    { "source": "/solutions", "destination": "/index.html" },
+    { "source": "/solutions/web-services", "destination": "/index.html" },
+    { "source": "/solutions/custom-digital-solutions", "destination": "/index.html" },
+    { "source": "/customized", "destination": "/index.html" },
+    { "source": "/customized/gifts", "destination": "/index.html" },
+    { "source": "/customized/conference-kits", "destination": "/index.html" },
+    { "source": "/talks", "destination": "/index.html" },
+    { "source": "/talks/:slug([^./]+)", "destination": "/index.html" },
+    { "source": "/portfolio", "destination": "/index.html" },
+    { "source": "/portfolio/:slug([^./]+)", "destination": "/index.html" },
+    { "source": "/contact", "destination": "/index.html" },
+    { "source": "/start-project", "destination": "/index.html" },
+    { "source": "/privacy", "destination": "/index.html" },
+    { "source": "/terms", "destination": "/index.html" },
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/register", "destination": "/index.html" },
+    { "source": "/forgot-password", "destination": "/index.html" },
+    { "source": "/reset-password", "destination": "/index.html" },
+    { "source": "/dashboard", "destination": "/index.html" },
+    { "source": "/dashboard/requests", "destination": "/index.html" },
+    { "source": "/dashboard/requests/new", "destination": "/index.html" },
+    { "source": "/dashboard/requests/:id([^./]+)", "destination": "/index.html" },
+    { "source": "/dashboard/projects", "destination": "/index.html" },
+    { "source": "/dashboard/projects/:id([^./]+)", "destination": "/index.html" },
+    { "source": "/dashboard/notifications", "destination": "/index.html" },
+    { "source": "/dashboard/profile", "destination": "/index.html" },
+    { "source": "/dashboard/payments", "destination": "/index.html" },
+    { "source": "/dashboard/quotations", "destination": "/index.html" },
+    { "source": "/dashboard/deliverables", "destination": "/index.html" },
+    { "source": "/dashboard/support", "destination": "/index.html" },
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/admin/login", "destination": "/index.html" },
+    { "source": "/admin/forgot-password", "destination": "/index.html" },
+    { "source": "/admin/reset-password", "destination": "/index.html" },
+    { "source": "/admin/dashboard", "destination": "/index.html" },
+    { "source": "/admin/assigned-overview", "destination": "/index.html" },
+    { "source": "/admin/leads", "destination": "/index.html" },
+    { "source": "/admin/leads/:id([^./]+)", "destination": "/index.html" },
+    { "source": "/admin/service-requests", "destination": "/index.html" },
+    { "source": "/admin/service-requests/:id([^./]+)", "destination": "/index.html" },
+    { "source": "/admin/work-projects", "destination": "/index.html" },
+    { "source": "/admin/work-projects/:id([^./]+)", "destination": "/index.html" },
+    { "source": "/admin/service-definitions", "destination": "/index.html" },
+    { "source": "/admin/inquiries", "destination": "/index.html" },
+    { "source": "/admin/inquiries/:id([^./]+)", "destination": "/index.html" },
+    { "source": "/admin/projects", "destination": "/index.html" },
+    { "source": "/admin/projects/new", "destination": "/index.html" },
+    { "source": "/admin/projects/:id([^./]+)/edit", "destination": "/index.html" },
+    { "source": "/admin/talks", "destination": "/index.html" },
+    { "source": "/admin/talks/new", "destination": "/index.html" },
+    { "source": "/admin/talks/:id([^./]+)/edit", "destination": "/index.html" },
+    { "source": "/admin/users", "destination": "/index.html" },
+    { "source": "/admin/settings", "destination": "/index.html" }
   ]
 }

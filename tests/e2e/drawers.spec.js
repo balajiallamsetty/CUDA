@@ -22,6 +22,7 @@ async function expectDrawer(page, controls) {
   await page.keyboard.press('Escape');
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   await expect(trigger).toBeFocused();
+  await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('');
   if (controls === 'admin-nav') {
     await expect(panel).not.toHaveAttribute('aria-modal');
   } else {
@@ -29,11 +30,23 @@ async function expectDrawer(page, controls) {
   }
 }
 
-test('public drawer traps focus and closes on Escape and navigation', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 800 });
+test('public drawer traps focus, closes on Escape, visible Close control, and navigation, and reopens', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
   await expectDrawer(page, 'mobile-nav');
-  await page.locator('button[aria-controls="mobile-nav"]').click();
+
+  // Immediately reopen and close via visible close control inside the panel
+  const trigger = page.locator('button[aria-controls="mobile-nav"]');
+  await trigger.click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await page.locator('#mobile-nav').getByRole('button', { name: 'Close navigation menu' }).click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(trigger).toBeFocused();
+  await expect(page.locator('#mobile-nav')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('');
+
+  // Reopen and close through a navigation link
+  await trigger.click();
   await page.getByRole('navigation', { name: 'Mobile' }).getByRole('link', { name: 'Contact' }).click();
   await expect(page).toHaveURL(/\/contact/);
   await expect(page.getByRole('navigation', { name: 'Mobile' })).toHaveCount(0);

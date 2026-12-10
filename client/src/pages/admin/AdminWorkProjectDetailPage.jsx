@@ -170,7 +170,7 @@ export default function AdminWorkProjectDetailPage() {
         <ul>
           {documents.map((d) => <li key={d._id}>{d.title} ({d.mimeType})</li>)}
         </ul>
-        <input type="file" onChange={(e) => setFile(e.target.files?.[0] || null)} />
+        <input type="file" aria-label="Document" onChange={(e) => setFile(e.target.files?.[0] || null)} />
         <Button onClick={upload} disabled={!file}>Upload</Button>
       </section>
 

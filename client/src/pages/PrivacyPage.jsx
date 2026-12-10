@@ -21,21 +21,35 @@ export default function PrivacyPage() {
       <Section className="prose-block">
         <h3>Information we collect</h3>
         <p>
-          When you contact us or start a project, we collect details you submit such as name, email, phone, organization,
-          and project information. Technical metadata such as IP address and user agent may be stored for security and abuse prevention.
+          When you contact us, register an account, or submit a project request, we collect details you submit such as
+          name, email, phone, organization or institution, course details, and project information. Technical metadata
+          such as IP address and user agent may be stored for security and abuse prevention.
         </p>
         <h3>How we use information</h3>
         <p>
-          We use enquiry data to respond to requests, qualify opportunities, improve our services, and protect our systems.
-          We do not sell personal information.
+          We use inquiry and account data to respond to requests, scope and deliver requested services, operate your
+          dashboard, and protect our systems. We do not sell personal information.
         </p>
-        <h3>Retention and security</h3>
+        <h3>Security, cookies, and retention</h3>
         <p>
-          Data is stored in secured databases with access limited to authorized roles. Authentication for staff tools uses
-          hashed passwords and HttpOnly session cookies.
+          Data is stored in secured databases with access limited to authorized roles. Account authentication uses
+          hashed passwords and HttpOnly session cookies. Security tokens expire automatically after short windows
+          (password reset links expire after 1 hour; email verification links expire after 24 hours).
+        </p>
+        <p>
+          A fixed deletion schedule for inquiries, accounts, and logs has not yet been published. You can contact us at{' '}
+          <a className="font-semibold text-accent underline" href={`mailto:${SITE.email}?subject=${encodeURIComponent('Privacy or deletion request')}`}>
+            {SITE.email}
+          </a>{' '}
+          to ask what data is on file or request review and removal.
         </p>
         <h3>Contact</h3>
-        <p>Privacy questions: {SITE.email}</p>
+        <p>
+          Privacy questions and data requests:{' '}
+          <a className="font-semibold text-accent underline" href={`mailto:${SITE.email}?subject=${encodeURIComponent('Privacy inquiry')}`}>
+            {SITE.email}
+          </a>
+        </p>
       </Section>
     </>
   );

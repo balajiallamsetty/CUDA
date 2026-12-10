@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, Navigate, useLocation } from 'react-router-dom';
 import { PERMISSIONS } from '@vignak/shared';
 import { useAuth } from '../context/AuthContext';
 import { useDrawerA11y } from '../hooks/useDrawerA11y';
-import { Loading } from '../components/ui/Loading';
+import SessionPending from '../components/auth/SessionPending';
 import Button from '../components/ui/Button';
 import styles from './AdminShell.module.css';
 
@@ -22,7 +22,7 @@ const NAV = [
 ];
 
 export default function AdminShell() {
-  const { user, loading, logout, can, isStaff } = useAuth();
+  const { user, loading, sessionError, logout, can, isStaff } = useAuth();
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const panelRef = useRef(null);
@@ -35,16 +35,8 @@ export default function AdminShell() {
 
   useDrawerA11y({ open, onClose: close, containerRef: panelRef, triggerRef });
 
-  if (loading) {
-    return (
-      <div className={styles.loading}>
-        <Loading label="Checking session…" />
-      </div>
-    );
-  }
-
-  if (!user) {
-    return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />;
+  if (loading || sessionError || !user) {
+    return <SessionPending loginTo="/admin/login" />;
   }
 
   if (!isStaff) {

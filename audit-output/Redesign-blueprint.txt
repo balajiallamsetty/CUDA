@@ -1,0 +1,18 @@
+Keep the approved logo, favicon and tagline, Where Ideas Become Excellence. The first screen already identifies degree programs and the service. Preserve that specificity. The main opportunity is to help a first-time visitor decide whether to explore guidance or send a brief.
+Desktop wireframe
+[Logo]   Project assistance   Services   Portfolio   About   Contact       [Log in] [Start a project]
+[Student project assistance]                         [Existing brand artwork]
+[Build and present your final-year technical project]
+[Guidance for B.Tech, B.E. and M.Tech students, from scope to demo.]
+[Start a project]   Explore project guidance
+[Choose a domain]   [How guidance works]   [Illustrative projects]
+[Business and campus services]   [Contact the team]
+[Tagline | Address | Email | WhatsApp | Privacy | Terms | Account]
+Mobile wireframe
+[Logo]                         [Start a project] [Menu]
+[Audience, headline and short supporting copy]
+[Start a project]   [Explore guidance]
+[Choose a domain: stacked links]
+[See a sample] → [What we can help with] → [Send a brief]
+[Contact and legal links]
+Group active service cards ahead of planned services. Each active card needs an audience, deliverable and one next action. Keep illustrative work explicitly labeled and obtain permission before publishing client evidence. On Contact, explain which fields are optional and link the privacy notice beside the send control. Preserve email and WhatsApp alternatives. Use indigo for primary actions, cyan for accents, navy for text and dark surfaces and off-white for reading surfaces. Check each foreground and background pair in its rendered state. Maintain visible focus, consistent button padding and 44 px preferred touch targets. Keep Talks in secondary navigation while the listing is empty.

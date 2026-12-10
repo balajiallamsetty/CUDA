@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { SERVICE_SLUGS } from '@vignak/shared';
 import Button from '../components/ui/Button';
 import PageMeta from '../components/common/PageMeta';
 import { PROJECT_ASSISTANCE } from '../data/projectAssistance';
@@ -7,10 +8,11 @@ import { PORTFOLIO_PLACEHOLDERS } from '../data/portfolioPlaceholders';
 import { useAuth } from '../context/AuthContext';
 
 const pa = PROJECT_ASSISTANCE;
+const startGuestTo = `/register?next=${encodeURIComponent('/dashboard/requests/new')}&service=${SERVICE_SLUGS.PROJECT_ASSISTANCE}`;
 
 export default function ProjectAssistancePage() {
   const { user } = useAuth();
-  const cta = user ? '/dashboard/requests/new' : '/register';
+  const cta = user ? `/dashboard/requests/new?service=${SERVICE_SLUGS.PROJECT_ASSISTANCE}` : startGuestTo;
 
   return (
     <>
@@ -28,8 +30,8 @@ export default function ProjectAssistancePage() {
             {pa.hero.support}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button as={Link} to={cta} size="lg">Start Your Project</Button>
-            <Button as={Link} to="/portfolio" variant="secondary" size="lg">See sample directions</Button>
+            <Button as={Link} to={cta} size="lg">Start a project</Button>
+            <Button as={Link} to="/portfolio" variant="secondary" size="lg">See sample projects</Button>
           </div>
         </div>
       </section>
@@ -89,7 +91,7 @@ export default function ProjectAssistancePage() {
       <section className="py-16">
         <div className="mx-auto max-w-container px-4 sm:px-6">
           <h2>Sample project directions</h2>
-          <p className="lead mt-2">Illustrative placeholders — not claimed as live client case studies.</p>
+          <p className="lead mt-2">Illustrative projects — not completed client work.</p>
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {PORTFOLIO_PLACEHOLDERS.slice(0, 3).map((item) => (
               <Link
@@ -99,8 +101,11 @@ export default function ProjectAssistancePage() {
               >
                 <img src={item.image} alt="" className="h-36 w-full object-cover" />
                 <div className="p-4">
-                  <p className="text-xs font-semibold text-accent">{item.categoryLabel}</p>
-                  <h3 className="mt-1 !font-sans !text-base">{item.title}</h3>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent-hover">Illustrative project</span>
+                    <span className="text-xs font-semibold text-accent">{item.categoryLabel}</span>
+                  </div>
+                  <h3 className="mt-1.5 !font-sans !text-base">{item.title}</h3>
                 </div>
               </Link>
             ))}
@@ -129,7 +134,7 @@ export default function ProjectAssistancePage() {
             Create an account to track status, or use the public form if you prefer.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Button as={Link} to={cta} variant="inverse">Create Account / Submit</Button>
+            <Button as={Link} to={cta} variant="inverse">Start a project</Button>
             <Button as={Link} to="/start-project" variant="outlineInverse">General inquiry (not tracked)</Button>
           </div>
         </div>

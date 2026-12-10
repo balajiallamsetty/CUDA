@@ -15,7 +15,13 @@ export default function MyRequestDetailPage() {
 
   useEffect(() => {
     api.getMyServiceRequest(id)
-      .then((res) => setItem(res.data))
+      .then((res) => {
+        if (!res.data || Array.isArray(res.data)) {
+          setError('This record is unavailable.');
+          return;
+        }
+        setItem(res.data);
+      })
       .catch((err) => setError(err.message || 'Request not found'))
       .finally(() => setLoading(false));
   }, [id]);

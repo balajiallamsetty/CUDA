@@ -32,7 +32,10 @@ export default function TalkDetailPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    getTalkBySlug(slug).then(setTalk).finally(() => setLoading(false));
+    getTalkBySlug(slug)
+      .then((talk) => setTalk(talk || null))
+      .catch(() => setTalk(null))
+      .finally(() => setLoading(false));
   }, [slug]);
 
   if (loading) {

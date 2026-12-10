@@ -19,10 +19,15 @@ export async function login(page, role = 'user') {
   return creds;
 }
 
+function isSessionCall(url) {
+  return /\/api\/auth\/(login|logout|register|forgot-password|reset-password)(\?|$)/.test(url)
+    || /\/api\/auth\/me(\?|$)/.test(url);
+}
+
 export async function forceState(page, mode) {
   await page.route('**/api/**', async (route) => {
     const url = route.request().url();
-    if (url.includes('/api/auth/')) {
+    if (isSessionCall(url)) {
       await route.continue();
       return;
     }

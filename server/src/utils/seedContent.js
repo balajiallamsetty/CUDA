@@ -1,4 +1,5 @@
 import { connectDatabase } from '../config/db.js';
+import { shouldRefuseProductionSeed } from './seedAdmin.js';
 import { Project } from '../models/Project.js';
 import { Speaker } from '../models/Speaker.js';
 import { Talk } from '../models/Talk.js';
@@ -47,6 +48,11 @@ const projects = [
 ];
 
 async function seedContent() {
+  if (shouldRefuseProductionSeed()) {
+    console.error('Refusing to seed in production without SEED_CONFIRM=true');
+    process.exit(1);
+  }
+
   await connectDatabase();
 
   for (const project of projects) {

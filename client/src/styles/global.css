@@ -36,11 +36,18 @@
     @apply text-xl font-semibold text-ink;
   }
 
+  p, li, dd, td, th {
+    overflow-wrap: anywhere;
+  }
+
   p {
     @apply text-slate-vignak;
   }
 
-  img {
+  img,
+  input,
+  select,
+  textarea {
     max-width: 100%;
   }
 

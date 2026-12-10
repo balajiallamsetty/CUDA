@@ -4,12 +4,13 @@ import { useEffect } from 'react';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
-function inertOutside(panel) {
+function inertOutside(panel, trigger) {
   const marked = [];
   const visit = (el) => {
     if (!el || el === panel || panel.contains(el)) return;
+    if (trigger && el === trigger) return;
     if (el.hasAttribute?.('data-drawer-backdrop')) return;
-    if (el.contains(panel)) {
+    if (el.contains(panel) || (trigger && el.contains(trigger))) {
       [...el.children].forEach(visit);
       return;
     }
@@ -28,13 +29,15 @@ export function useDrawerA11y({ open, onClose, containerRef, triggerRef }) {
     if (!open) return undefined;
     const trigger = triggerRef?.current;
     const node = containerRef?.current;
+    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const marked = node ? inertOutside(node) : [];
+    const marked = node ? inertOutside(node, trigger) : [];
     const first = node?.querySelector(FOCUSABLE);
     first?.focus();
 
     const onKey = (event) => {
       if (event.key === 'Escape') {
+        event.preventDefault();
         onClose();
         return;
       }
@@ -54,12 +57,14 @@ export function useDrawerA11y({ open, onClose, containerRef, triggerRef }) {
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
+      document.body.style.overflow = prevOverflow;
       marked.forEach((el) => {
         el.removeAttribute('inert');
         el.removeAttribute('data-drawer-inert');
       });
-      trigger?.focus();
+      if (trigger && trigger.isConnected) {
+        trigger.focus();
+      }
     };
   }, [open, onClose, containerRef, triggerRef]);
 }

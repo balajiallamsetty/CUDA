@@ -32,6 +32,10 @@ export default function AdminServiceRequestDetailPage() {
       api.getAdminUsers({ limit: 100 }).catch(() => ({ data: [] })),
     ])
       .then(([reqRes, usersRes]) => {
+        if (!reqRes.data || Array.isArray(reqRes.data)) {
+          setError('This record is unavailable.');
+          return;
+        }
         setItem(reqRes.data);
         setStatus(reqRes.data.status);
         setAssignedTo(reqRes.data.assignedTo?._id || reqRes.data.assignedTo || '');

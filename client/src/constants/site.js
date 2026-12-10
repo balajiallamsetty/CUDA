@@ -5,7 +5,6 @@ export const NAV_LINKS = [
   { label: 'Project Assistance', to: '/project-assistance' },
   { label: 'Services', to: '/services' },
   { label: 'Portfolio', to: '/portfolio' },
-  { label: 'Talks', to: '/talks' },
   { label: 'About', to: '/about' },
   { label: 'Contact', to: '/contact' },
 ];

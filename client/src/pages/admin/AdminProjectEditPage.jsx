@@ -5,6 +5,7 @@ import * as api from '../../services/api';
 import Button from '../../components/ui/Button';
 import { Input, Textarea, Select } from '../../components/ui/Field';
 import { Loading } from '../../components/ui/Loading';
+import { ErrorState } from '../../components/ui/States';
 import { useToast } from '../../components/ui/Toast';
 import styles from './AdminPages.module.css';
 
@@ -30,18 +31,24 @@ export default function AdminProjectEditPage() {
   const [form, setForm] = useState(empty);
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (isNew) return;
     api.getAdminProject(id)
       .then((res) => {
         const p = res.data;
+        if (!p || Array.isArray(p)) {
+          setError('This project is unavailable.');
+          return;
+        }
         setForm({
           ...p,
           technologies: (p.technologies || []).join(', '),
           externalUrl: p.externalUrl || '',
         });
       })
+      .catch((err) => setError(err.message || 'Unable to load project'))
       .finally(() => setLoading(false));
   }, [id, isNew]);
 
@@ -78,6 +85,7 @@ export default function AdminProjectEditPage() {
   }
 
   if (loading) return <Loading />;
+  if (error) return <ErrorState description={error} />;
 
   return (
     <div>

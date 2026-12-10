@@ -33,11 +33,13 @@ test('register, login, and logout through the UI', async ({ page }) => {
 });
 
 test('reset password clears the token fragment', async ({ page }) => {
-  test.skip(test.info().project.name !== 'chromium', 'one reset token');
   const creds = readCredentials();
-  await page.goto(`/reset-password#token=${creds.resetToken}`);
+  const submit = test.info().project.name === 'chromium';
+  const token = submit ? creds.resetToken : 'fragment-check-only';
+  await page.goto(`/reset-password#token=${token}`);
   await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('');
   await expect(page.getByText('Missing reset token.')).toHaveCount(0);
+  if (!submit) return;
   await page.getByLabel(/New password/i).fill('Replacement1!');
   await page.getByRole('button', { name: 'Update password' }).click();
   await expect(page).toHaveURL(/\/login/);

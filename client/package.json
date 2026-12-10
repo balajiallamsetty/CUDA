@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node ../scripts/generate-crawler-files.mjs && vite build && node ../scripts/generate-404.mjs",
     "lint": "eslint src --max-warnings 0",
     "preview": "vite preview",
     "test": "vitest run",

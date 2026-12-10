@@ -1,19 +1,43 @@
 export const PROJECT_ASSISTANCE = {
   hero: {
-    brand: 'CUDA Solutions',
-    headline: 'Turn your project idea into a working technical project.',
+    audienceTag: 'For B.Tech, B.E. and M.Tech students',
+    headline: 'Build and present your final-year technical project.',
     support:
-      'Technical guidance, development assistance, documentation support, and demo preparation for B.Tech, B.E., and M.Tech students.',
-    primaryCta: { label: 'Start Your Project', to: '/register?next=%2Fdashboard%2Frequests%2Fnew&service=project-assistance' },
-    secondaryCta: { label: 'Explore Project Assistance', to: '/project-assistance' },
-    tertiaryCta: { label: 'Create Account', to: '/register' },
+      'Get help choosing a scope, building features, documenting your work and preparing your demo.',
+    primaryCta: {
+      label: 'Start a project',
+      to: '/register?next=%2Fdashboard%2Frequests%2Fnew&service=project-assistance',
+    },
+    secondaryCta: { label: 'Explore project assistance', to: '/project-assistance' },
   },
   values: [
-    { title: 'Project Guidance', text: 'Clarify scope, architecture, and a realistic build plan.' },
-    { title: 'Technical Development', text: 'Hands-on help implementing web, full-stack, and AI features.' },
-    { title: 'AI / ML Assistance', text: 'Support for models, pipelines, evaluation, and integration.' },
-    { title: 'Documentation Support', text: 'Structure reports, diagrams, and submission-ready write-ups.' },
-    { title: 'Presentation & Demo', text: 'Prepare slides, talking points, and a clean demo walkthrough.' },
+    { title: 'Scope & planning', text: 'Clarify the problem statement, stack, and a realistic milestone plan.' },
+    { title: 'Feature development', text: 'Hands-on technical assistance for web, full-stack, and AI features.' },
+    { title: 'AI / ML support', text: 'Help structuring datasets, model pipelines, evaluation, and app integration.' },
+    { title: 'Documentation', text: 'Organize architecture diagrams, technical write-ups, and project reports.' },
+    { title: 'Demo preparation', text: 'Prepare slides, walkthroughs, and viva talking points.' },
+  ],
+  inquiryFlow: [
+    {
+      step: 1,
+      title: 'Create an account and share your brief',
+      text: 'Choose Project Assistance, describe your topic, stack preference, and timeline.',
+    },
+    {
+      step: 2,
+      title: 'Align on scope and milestones',
+      text: 'Review technical feasibility, deliverable format, and milestone checkpoints.',
+    },
+    {
+      step: 3,
+      title: 'Build and track progress',
+      text: 'Follow feature build updates, files, and messages in your project workspace.',
+    },
+    {
+      step: 4,
+      title: 'Prepare docs and final demo',
+      text: 'Test key user flows, finalize documentation, and rehearse your presentation.',
+    },
   ],
   process: [
     { step: 1, title: 'Create your account', text: 'Register with your student details.' },
@@ -47,19 +71,19 @@ export const PROJECT_ASSISTANCE = {
     },
     {
       q: 'Who is it for?',
-      a: 'Primarily final-year B.Tech/B.E. and M.Tech students who need structured help turning an idea into a working project.',
+      a: 'Primarily final-year B.Tech, B.E., and M.Tech students who need structured help turning an idea into a working project.',
     },
     {
       q: 'Do I need an account?',
-      a: 'Creating an account lets you submit requirements and track request status. You can also send a general inquiry (not tracked) if you are not ready to register yet.',
+      a: 'Creating an account lets you submit a tracked project brief and follow milestone updates in your dashboard. For general questions before registering, you can use the Contact page.',
     },
     {
       q: 'What technologies do you support?',
-      a: 'Common stacks include web/full-stack apps, AI/ML, data science, NLP, cloud, and related software engineering projects. Share your preference when you submit a request.',
+      a: 'Common stacks include web and full-stack apps, AI/ML, generative AI, data science, NLP, cloud, computer vision, cybersecurity, and software engineering. Share your preference in your brief.',
     },
   ],
   ecosystemNote:
-    'Project Assistance is our focus today. CUDA Solutions continues to grow other services and future ecosystem products — introduced carefully when ready.',
+    'Project Assistance and Web Development & Digital Solutions are open today. Additional AI, campus, and event services are listed in Services as they open.',
 };
 
 export const STUDENT_STATUS_LABELS = {
