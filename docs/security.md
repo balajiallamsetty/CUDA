@@ -1,32 +1,21 @@
-# Security (Phase 3)
+# Security
 
-## Controls
+## Implemented controls
 
-- Helmet (CSP for SPA + Google Fonts in production, `frameguard` deny, referrer policy), CORS allowlist, rate limits
-- express-validator on public and admin writes (including inquiries, settings, services)
-- Honeypot on public forms and talk registration
-- bcrypt (cost 12); hashes never returned
-- JWT in HttpOnly cookie `vignak_token` (SameSite=Lax); sessions rejected after `passwordChangedAt`
-- `authenticate`, `requireStaff`, `authorizePermission`
-- STAFF lead list **cannot** override `assignedTo` via query (IDOR fixed)
-- Inquiry STAFF scope: assigned-to-self + unassigned; cannot open/update others’ assigned
-- Safe query helpers reject object/array operator injection (`$ne`, `$gt`, …)
-- Mass-assignment allowlists on Project / Talk / Speaker writes
-- Production hard-fail if `JWT_SECRET` missing or &lt; 32 characters
-- Password reset: nodemailer when SMTP configured; **production without SMTP creates no tokens** (generic response)
-- User search uses escaped regex
-- Audit logs for auth and important mutations (no passwords/tokens)
-- Production 5xx responses hide stacks / DB internals
-- Liveness `/api/health` vs readiness `/api/ready`
+- **Headers & CSP:** Helmet on Express + strict headers in `vercel.json` (`Content-Security-Policy` without `unsafe-eval` or wildcard script origins, `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`). Sensitive token routes (`/reset-password`, `/admin/reset-password`, `/verify-email`, `/dashboard/profile`) enforce `Referrer-Policy: no-referrer` and `Cache-Control: no-store`.
+- **No-cache API responses:** Both Express (`app.js`) and `vercel.json` (`/api/:path*`) send `Cache-Control: no-store, no-cache, must-revalidate, private` and `Pragma: no-cache` so authenticated or dynamic JSON responses are never cached publicly.
+- **Authentication & sessions:** JWT in HttpOnly cookie `vignak_token` (`SameSite=Lax`, `Secure` in production), invalidated automatically on password change (`passwordChangedAt`) or admin role/status update (`credentialsChangedAt`).
+- **Password policy:** All accounts — including customers and staff/administrators (`MIN_PASSWORD_LENGTH = 8`, `ADMIN_MIN_PASSWORD_LENGTH = 8`, up to 128 characters, passphrases and spaces supported) — require at least 8 characters with no mandatory character-class rules, paired with common/compromised password screening, password confirmation, bcrypt cost-12 hashing, rate limiting, and progressive login backoff. Note: an 8-character minimum without composition rules is a documented usability trade-off for privileged accounts; multi-factor authentication (MFA) is strongly recommended for administrators.
+- **Email verification:** Single-use SHA-256 hashed tokens (24h TTL), bound to the authenticated session user, delivered via `#token=` fragment, protected by a 60s resend cooldown and `verifyEmailLimiter`.
+- **Authorization & IDOR prevention:** `authenticate`, `requireStaff`, and `authorizePermission` backed by `@vignak/shared` RBAC. Client project bundles filter `TASK_VISIBILITY.CLIENT`, `MESSAGE_VISIBILITY.CLIENT`, `ACTIVITY_VISIBILITY.CLIENT`, and strip `storageKey` via DTOs and `stripInternals`.
+- **Input & upload safety:** `express-validator`, `mongoSanitize`, `safeQuery` scalar checks, magic-byte file sniffing (`upload.js`), path-traversal guards (`storageService.js`), and raw-body HMAC timing-safe webhook verification (`paymentService.js`).
 
 ## Permissions
 
-See `@vignak/shared` `PERMISSIONS` / `ROLE_PERMISSIONS`.
+See `@vignak/shared` (`shared/permissions.js`) for `PERMISSIONS` and `ROLE_PERMISSIONS`.
 
-## Remaining / accepted risks
+## Accepted residual risks
 
-- CAPTCHA / WAF not implemented
-- Image CDN + upload pipeline not built (URL-only)
-- Dynamic sitemap generation remaining (static sitemap covers core URLs)
-- Express/`qs` moderate advisories may remain without breaking majors — see production audit
-- Never claim the system is “100% secure”
+- CAPTCHA / WAF is not enabled (honeypot + IP rate limiters are active).
+- Login backoff uses per-instance memory (single Render instance).
+- Multi-factor authentication (MFA) is not yet implemented for staff accounts.

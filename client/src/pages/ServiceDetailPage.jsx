@@ -62,7 +62,7 @@ export default function ServiceDetailPage() {
   return (
     <>
       <PageMeta title={svc.title} description={svc.summary} path={`/services/${svc.slug}`} />
-      <section className="border-b border-line-soft bg-gradient-to-br from-ink via-ink to-accent/30 py-16 text-white">
+      <section className="border-b border-white/10 bg-ink py-16 text-white">
         <div className="mx-auto max-w-container px-4 sm:px-6">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white">

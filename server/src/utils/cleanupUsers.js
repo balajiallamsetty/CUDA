@@ -12,7 +12,7 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import mongoose from 'mongoose';
-import { ROLES } from '@vignak/shared';
+import { ROLES, ADMIN_MIN_PASSWORD_LENGTH } from '@vignak/shared';
 import { connectDatabase } from '../config/db.js';
 import { User } from '../models/User.js';
 import { PasswordResetToken } from '../models/PasswordResetToken.js';
@@ -50,8 +50,8 @@ async function ensureProtectedAdmin({ dryRun }) {
       console.error('Protected admin does not exist. Set ADMIN_PASSWORD (or ADMIN_INITIAL_PASSWORD) to create it.');
       process.exit(1);
     }
-    if (password.length < 12) {
-      console.error('ADMIN_PASSWORD must be at least 12 characters.');
+    if (password.length < ADMIN_MIN_PASSWORD_LENGTH) {
+      console.error(`ADMIN_PASSWORD must be at least ${ADMIN_MIN_PASSWORD_LENGTH} characters.`);
       process.exit(1);
     }
     if (dryRun) {
@@ -79,8 +79,8 @@ async function ensureProtectedAdmin({ dryRun }) {
       console.error('ADMIN_RESET_PASSWORD=true requires ADMIN_PASSWORD (or ADMIN_INITIAL_PASSWORD).');
       process.exit(1);
     }
-    if (password.length < 12) {
-      console.error('ADMIN_PASSWORD must be at least 12 characters.');
+    if (password.length < ADMIN_MIN_PASSWORD_LENGTH) {
+      console.error(`ADMIN_PASSWORD must be at least ${ADMIN_MIN_PASSWORD_LENGTH} characters.`);
       process.exit(1);
     }
     if (dryRun) {

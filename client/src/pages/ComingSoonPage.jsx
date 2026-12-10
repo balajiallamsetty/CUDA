@@ -29,7 +29,7 @@ export default function ComingSoonPage() {
         description="This CUDA Solutions service is being prepared. Project Assistance and Web Development are available now."
         path="/services/coming-soon"
       />
-      <section className="border-b border-line-soft bg-gradient-to-br from-accent-panel via-white to-cyan-50/40 py-20">
+      <section className="border-b border-line-soft bg-surface-subtle py-20">
         <div className="mx-auto max-w-container px-4 sm:px-6">
           <p className="eyebrow">Services</p>
           <h1 className="max-w-2xl">Coming soon</h1>

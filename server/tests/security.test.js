@@ -45,14 +45,19 @@ async function loginAgent(email, password) {
 }
 
 describe('Phase 3 security regressions', () => {
-  it('health is liveness-only; ready reports DB', async () => {
+  it('health is liveness-only with cuda-api branding and release metadata; ready reports DB', async () => {
     const health = await request(app).get('/api/health');
     expect(health.status).toBe(200);
+    expect(health.body.service).toBe('cuda-api');
+    expect(health.body.version).toBeTruthy();
+    expect(health.body.commit).toBeTruthy();
     expect(health.body.database).toBeUndefined();
+    expect(health.headers['cache-control']).toContain('no-store');
 
     const ready = await request(app).get('/api/ready');
     expect(ready.status).toBe(200);
     expect(ready.body.status).toBe('ready');
+    expect(ready.body.service).toBe('cuda-api');
   });
 
   it('STAFF cannot list other users leads via assignedTo query (IDOR)', async () => {

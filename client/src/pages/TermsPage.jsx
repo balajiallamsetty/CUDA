@@ -19,20 +19,20 @@ export default function TermsPage() {
         </Container>
       </section>
       <Section className="prose-block">
-        <h3>Acceptance</h3>
+        <h2 className="!font-sans !text-xl !font-semibold">Acceptance</h2>
         <p>
           By using this website, you agree to use it lawfully and respectfully. Project engagements are governed by separate
           proposals or agreements when scoped.
         </p>
-        <h3>Content</h3>
+        <h2 className="!font-sans !text-xl !font-semibold">Content</h2>
         <p>
           Site content is provided for informational purposes. Portfolio and talks materials may be illustrative and updated over time.
         </p>
-        <h3>Inquiries</h3>
+        <h2 className="!font-sans !text-xl !font-semibold">Inquiries</h2>
         <p>
           Submitting a form does not create a binding contract. We will confirm next steps after reviewing your enquiry.
         </p>
-        <h3>Contact</h3>
+        <h2 className="!font-sans !text-xl !font-semibold">Contact</h2>
         <p>
           Questions about these terms:{' '}
           <a className="font-semibold text-accent underline" href={`mailto:${SITE.email}`}>{SITE.email}</a>

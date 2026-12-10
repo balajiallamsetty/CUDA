@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ADMIN_MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH } from '@vignak/shared';
 import * as api from '../../services/api';
 import Button from '../../components/ui/Button';
 import DataTable from '../../components/ui/DataTable';
@@ -44,6 +45,10 @@ export default function AdminSettingsPage() {
 
   async function changePassword(e) {
     e.preventDefault();
+    if (!passwordForm.newPassword || passwordForm.newPassword.length < ADMIN_MIN_PASSWORD_LENGTH) {
+      push(`New password must be at least ${ADMIN_MIN_PASSWORD_LENGTH} characters.`, 'error');
+      return;
+    }
     try {
       await api.changePassword(passwordForm);
       setPasswordForm({ currentPassword: '', newPassword: '' });
@@ -106,6 +111,9 @@ export default function AdminSettingsPage() {
             autoComplete="new-password"
             value={passwordForm.newPassword}
             onChange={(e) => setPasswordForm((p) => ({ ...p, newPassword: e.target.value }))}
+            hint={`At least ${ADMIN_MIN_PASSWORD_LENGTH} characters. Passphrases and spaces are supported.`}
+            minLength={ADMIN_MIN_PASSWORD_LENGTH}
+            maxLength={MAX_PASSWORD_LENGTH}
             required
           />
           <Button type="submit">Update password</Button>

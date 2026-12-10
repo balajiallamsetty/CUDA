@@ -30,7 +30,8 @@ export default function SessionPending({ children, loginTo = '/login' }) {
   }
 
   if (!user) {
-    return <Navigate to={loginTo} replace state={{ from: location.pathname }} />;
+    const fullFrom = `${location.pathname}${location.search || ''}${location.hash || ''}`;
+    return <Navigate to={loginTo} replace state={{ from: fullFrom }} />;
   }
 
   return children;

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { login } from './harness/auth.mjs';
 
 const PUBLIC = ['/', '/start-project', '/contact', '/login'];
-const WIDTHS = [320, 360, 414, 768, 1024, 1280];
+const WIDTHS = [320, 360, 375, 390, 414, 430, 768, 820, 1024, 1280, 1440, 1920];
 
 async function assertNoOverflow(page) {
   await expect.poll(() => page.evaluate(() => (
@@ -36,6 +36,31 @@ test.describe('responsive public pages', () => {
     await expect(page.getByRole('navigation', { name: 'Mobile' })).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Start a project' }).first()).toBeVisible();
   });
+
+  for (const width of [320, 375, 430, 820]) {
+    test(`mobile navbar controls fit without overlap at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/');
+      const logo = page.locator('header a').first();
+      const cta = page.locator('header a', { hasText: 'Start' }).first();
+      const menuBtn = page.getByRole('button', { name: 'Open menu' });
+      await expect(logo).toBeVisible();
+      await expect(cta).toBeVisible();
+      await expect(menuBtn).toBeVisible();
+
+      const [logoBox, ctaBox, menuBox] = await Promise.all([
+        logo.boundingBox(),
+        cta.boundingBox(),
+        menuBtn.boundingBox(),
+      ]);
+      expect(logoBox.x).toBeGreaterThanOrEqual(0);
+      expect(logoBox.x + logoBox.width).toBeLessThanOrEqual(ctaBox.x + 1);
+      expect(ctaBox.x + ctaBox.width).toBeLessThanOrEqual(menuBox.x + 1);
+      expect(menuBox.x + menuBox.width).toBeLessThanOrEqual(width + 1);
+      expect(menuBox.height).toBeGreaterThanOrEqual(44);
+      expect(menuBox.width).toBeGreaterThanOrEqual(44);
+    });
+  }
 });
 
 test.describe('responsive authenticated pages', () => {

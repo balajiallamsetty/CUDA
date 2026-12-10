@@ -3,7 +3,7 @@ import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { connectDatabase } from '../config/db.js';
 import { User } from '../models/User.js';
-import { ROLES } from '@vignak/shared';
+import { ROLES, ADMIN_MIN_PASSWORD_LENGTH } from '@vignak/shared';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
@@ -16,7 +16,7 @@ export function shouldRefuseProductionSeed(env = process.env) {
 async function seedAdmin() {
   const email = process.env.ADMIN_EMAIL;
   const password = process.env.ADMIN_PASSWORD;
-  const name = process.env.ADMIN_NAME || 'Vignak Admin';
+  const name = process.env.ADMIN_NAME || 'CUDA Solutions Admin';
 
   if (shouldRefuseProductionSeed()) {
     console.error('Refusing to seed in production without SEED_CONFIRM=true');
@@ -28,8 +28,8 @@ async function seedAdmin() {
     process.exit(1);
   }
 
-  if (password.length < 12) {
-    console.error('ADMIN_PASSWORD must be at least 12 characters.');
+  if (password.length < ADMIN_MIN_PASSWORD_LENGTH) {
+    console.error(`ADMIN_PASSWORD must be at least ${ADMIN_MIN_PASSWORD_LENGTH} characters.`);
     process.exit(1);
   }
 

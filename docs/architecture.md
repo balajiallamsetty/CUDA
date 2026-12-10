@@ -62,7 +62,7 @@ Activity rows use `visibility` `CLIENT` vs `INTERNAL`. Client JSON is stripped o
 | Surface | Layout | Routes (representative) |
 |---------|--------|-------------------------|
 | Public | `PublicLayout` + Navbar | `/`, `/project-assistance`, `/about`, `/services`, `/talks`, `/portfolio`, `/contact`, `/start-project`, `/privacy`, `/terms` |
-| Auth | standalone pages | `/login`, `/register`, `/forgot-password`, `/reset-password`, `/admin/login` |
+| Auth | standalone pages | `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password`, `/admin/login` |
 | Client | `DashboardLayout` + `ProtectedRoute` | `/dashboard` and requests, projects, notifications, profile, payments, quotations, deliverables, support |
 | Admin | `AdminShell` | dashboard, assigned-overview, leads, service-requests, work-projects, service-definitions, inquiries, projects, talks, users, settings |
 

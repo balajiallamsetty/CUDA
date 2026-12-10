@@ -276,8 +276,9 @@ export function getAdminMe() {
   return request('/api/admin/me');
 }
 
-export function getDashboardStats() {
-  return request('/api/admin/dashboard/stats');
+export function getDashboardStats(params = {}) {
+  const qs = new URLSearchParams(params).toString();
+  return request(`/api/admin/dashboard/stats${qs ? `?${qs}` : ''}`);
 }
 
 export function getAdminLeads(params = {}) {
@@ -478,6 +479,11 @@ export function updateAdminServiceDefinition(id, payload) {
     method: 'PATCH',
     body: JSON.stringify(payload),
   });
+}
+
+export function getAdminQuotations(params = {}) {
+  const qs = new URLSearchParams(params).toString();
+  return request(`/api/admin/quotations${qs ? `?${qs}` : ''}`);
 }
 
 export function createAdminQuotation(requestId, payload) {

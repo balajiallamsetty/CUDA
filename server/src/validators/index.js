@@ -7,6 +7,7 @@ import {
   BUDGET_RANGES,
   TIMELINE_OPTIONS,
   PROJECT_CATEGORY_VALUES,
+  CASE_STUDY_TYPE_VALUES,
   TALK_STATUS_VALUES,
   ROLE_VALUES,
   PA_DOMAIN_VALUES,
@@ -19,6 +20,7 @@ import {
   SERVICE_SLUG_VALUES,
   CUSTOMER_TYPE_VALUES,
   MIN_PASSWORD_LENGTH,
+  MAX_PASSWORD_LENGTH,
   MESSAGE_VISIBILITY_VALUES,
   QUOTATION_STATUS_VALUES,
   PAYMENT_STATUS_VALUES,
@@ -57,16 +59,9 @@ export const registerValidators = [
   body('name').trim().notEmpty().withMessage('Name is required').isLength({ max: 120 }),
   body('email').trim().isEmail().withMessage('Valid email is required').normalizeEmail(),
   body('password')
-    .isLength({ min: MIN_PASSWORD_LENGTH, max: 128 })
-    .withMessage(`Password must be at least ${MIN_PASSWORD_LENGTH} characters`)
-    .matches(/[A-Z]/)
-    .withMessage('Password must include an uppercase letter')
-    .matches(/[a-z]/)
-    .withMessage('Password must include a lowercase letter')
-    .matches(/[0-9]/)
-    .withMessage('Password must include a number')
-    .matches(/[^A-Za-z0-9]/)
-    .withMessage('Password must include a special character'),
+    .isString()
+    .isLength({ min: MIN_PASSWORD_LENGTH, max: MAX_PASSWORD_LENGTH })
+    .withMessage(`Password must be at least ${MIN_PASSWORD_LENGTH} characters`),
   body('passwordConfirm').optional().isString(),
   body('phone').optional({ checkFalsy: true }).trim().isLength({ max: 30 }),
   body('institution').optional({ checkFalsy: true }).trim().isLength({ max: 160 }),
@@ -97,7 +92,7 @@ export const createContactValidators = [
 
 export const loginValidators = [
   body('email').trim().isEmail().withMessage('Valid email is required').normalizeEmail(),
-  body('password').notEmpty().withMessage('Password is required').isLength({ min: 8, max: 128 }),
+  body('password').notEmpty().withMessage('Password is required').isLength({ min: MIN_PASSWORD_LENGTH, max: MAX_PASSWORD_LENGTH }),
 ];
 
 export const forgotPasswordValidators = [
@@ -107,14 +102,16 @@ export const forgotPasswordValidators = [
 export const resetPasswordValidators = [
   body('token').trim().notEmpty().withMessage('Token is required'),
   body('password')
-    .isLength({ min: MIN_PASSWORD_LENGTH, max: 128 })
+    .isString()
+    .isLength({ min: MIN_PASSWORD_LENGTH, max: MAX_PASSWORD_LENGTH })
     .withMessage(`Password must be at least ${MIN_PASSWORD_LENGTH} characters`),
 ];
 
 export const changePasswordValidators = [
   body('currentPassword').notEmpty().withMessage('Current password is required'),
   body('newPassword')
-    .isLength({ min: MIN_PASSWORD_LENGTH, max: 128 })
+    .isString()
+    .isLength({ min: MIN_PASSWORD_LENGTH, max: MAX_PASSWORD_LENGTH })
     .withMessage(`New password must be at least ${MIN_PASSWORD_LENGTH} characters`),
 ];
 
@@ -129,8 +126,11 @@ export const talkRegisterValidators = [
 export const projectValidators = [
   body('title').trim().notEmpty().withMessage('Title is required').isLength({ max: 200 }),
   body('category').isIn(PROJECT_CATEGORY_VALUES).withMessage('Invalid category'),
+  body('projectType').optional().isIn(CASE_STUDY_TYPE_VALUES).withMessage('Invalid project type'),
   body('description').trim().notEmpty().withMessage('Description is required').isLength({ max: 5000 }),
   body('client').optional({ checkFalsy: true }).trim().isLength({ max: 160 }),
+  body('industry').optional({ checkFalsy: true }).trim().isLength({ max: 120 }),
+  body('duration').optional({ checkFalsy: true }).trim().isLength({ max: 80 }),
   body('challenge').optional({ checkFalsy: true }).isLength({ max: 5000 }),
   body('solution').optional({ checkFalsy: true }).isLength({ max: 5000 }),
   body('results').optional({ checkFalsy: true }).isLength({ max: 5000 }),
@@ -139,6 +139,13 @@ export const projectValidators = [
     .isURL()
     .withMessage('Invalid URL'),
   body('technologies').optional().isArray(),
+  body('deliverables').optional().isArray({ max: 30 }),
+  body('deliverables.*').optional().isString().isLength({ max: 200 }),
+  body('testimonial').optional().isObject(),
+  body('testimonial.quote').optional({ checkFalsy: true }).trim().isLength({ max: 1200 }),
+  body('testimonial.author').optional({ checkFalsy: true }).trim().isLength({ max: 120 }),
+  body('testimonial.role').optional({ checkFalsy: true }).trim().isLength({ max: 120 }),
+  body('testimonial.approved').optional().isBoolean(),
   body('images').optional().isArray(),
   body('published').optional().isBoolean(),
   body('featured').optional().isBoolean(),

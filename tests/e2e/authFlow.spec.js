@@ -12,24 +12,35 @@ test('client project page omits the internal task title', async ({ page }) => {
   await expect(page.getByText('Client visible task')).toBeVisible();
 });
 
-test('register, login, and logout through the UI', async ({ page }) => {
+test('register with 8-char password, login, and logout through the UI', async ({ page }) => {
   const stamp = Date.now();
   const email = `new${stamp}@e2e.cuda.test`;
-  const password = `Aa1!${stamp}xyz`;
+  const password = 'eightchr';
   await page.goto('/register');
   await page.getByLabel('Full name').fill('New Student');
   await page.getByLabel('Email').fill(email);
-  await page.locator('input[name="password"]').fill(password);
-  await page.locator('input[name="passwordConfirm"]').fill(password);
+  await page.getByLabel(/^Password$/).fill(password);
+  await page.getByLabel(/^Confirm password$/).fill(password);
   await page.getByRole('button', { name: 'Create Account' }).click();
   await expect(page).toHaveURL(/\/dashboard/);
   await page.getByRole('button', { name: 'Log out' }).click();
   await expect(page).toHaveURL(/\/login|\//);
   await page.goto('/login');
   await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill(password);
+  await page.getByLabel(/^Password$/).fill(password);
   await page.getByRole('button', { name: 'Log in' }).click();
   await expect(page).toHaveURL(/\/dashboard/);
+});
+
+test('verify-email clears fragment and rejects invalid tokens cleanly', async ({ page }) => {
+  await page.goto('/verify-email#token=invalid-test-token-value');
+  await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('');
+  await expect(page.getByRole('link', { name: 'Sign in to verify email' })).toBeVisible();
+
+  await login(page, 'user');
+  await page.goto('/verify-email#token=invalid-test-token-value');
+  await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('');
+  await expect(page.getByText('Verification could not be completed')).toBeVisible();
 });
 
 test('reset password clears the token fragment', async ({ page }) => {
@@ -40,7 +51,8 @@ test('reset password clears the token fragment', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('');
   await expect(page.getByText('Missing reset token.')).toHaveCount(0);
   if (!submit) return;
-  await page.getByLabel(/New password/i).fill('Replacement1!');
+  await page.getByLabel('New password', { exact: true }).fill('Replacement1!');
+  await page.getByLabel('Confirm new password', { exact: true }).fill('Replacement1!');
   await page.getByRole('button', { name: 'Update password' }).click();
   await expect(page).toHaveURL(/\/login/);
 });

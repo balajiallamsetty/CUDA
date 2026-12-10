@@ -16,6 +16,7 @@ coverage/
 # Logs
 logs/
 *.log
+debug.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -32,9 +33,11 @@ Desktop.ini
 *.swp
 *.swo
 
-# Test / Playwright
+# Test / Playwright / Generated Audit Artifacts
 test-results/
 tests/e2e/.e2e-credentials.json
+audit-output/
+docs/ui/after/
 docs/ui/.lh-headers.json
 docs/ui/lh-*.json
 playwright-report/
@@ -47,3 +50,4 @@ playwright/.cache/
 tmp/
 temp/
 server/uploads/
+server/.backups/

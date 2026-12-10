@@ -9,6 +9,7 @@ import { ServiceRequest } from '../models/ServiceRequest.js';
 import { getServiceWorkflow } from '../models/ServiceDefinition.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { parsePagination, buildMeta } from '../utils/pagination.js';
+import { asEnum } from '../utils/safeQuery.js';
 import { writeAuditLog } from './auditService.js';
 import { createNotification } from './notificationService.js';
 import { getAdminServiceRequest } from './serviceRequestService.js';
@@ -163,6 +164,8 @@ export async function decideQuotation(userId, id, decision, meta = {}) {
 export async function listAdminQuotations(query, user) {
   const { page, limit, skip } = parsePagination(query);
   const filter = {};
+  const status = asEnum(query?.status, QUOTATION_STATUS_VALUES, 'status');
+  if (status) filter.status = status;
   if (user.role === ROLES.STAFF) {
     const assigned = await ServiceRequest.find({ assignedTo: user._id }).select('_id').lean();
     filter.serviceRequest = { $in: assigned.map((r) => r._id) };

@@ -36,4 +36,30 @@ if (!cspHeader.includes("connect-src 'self' https://cuda-v8ms.onrender.com")) {
   process.exit(1);
 }
 
-console.log('vercel.json contains required SPA security headers and constrained SPA rewrites.');
+const bySource = Object.fromEntries(
+  (vercel.headers || []).map((rule) => [
+    rule.source,
+    Object.fromEntries(rule.headers.map((h) => [h.key.toLowerCase(), h.value])),
+  ]),
+);
+
+for (const sensitivePath of ['/reset-password', '/admin/reset-password', '/verify-email', '/dashboard/profile']) {
+  if (bySource[sensitivePath]?.['referrer-policy'] !== 'no-referrer') {
+    console.error(`${sensitivePath} must send Referrer-Policy: no-referrer.`);
+    process.exit(1);
+  }
+}
+
+for (const noIndexPath of ['/login', '/register', '/forgot-password', '/reset-password', '/verify-email', '/admin/login', '/dashboard', '/admin']) {
+  if (!String(bySource[noIndexPath]?.['x-robots-tag'] || '').includes('noindex')) {
+    console.error(`${noIndexPath} must send X-Robots-Tag: noindex.`);
+    process.exit(1);
+  }
+}
+
+if (!String(bySource['/api/:path*']?.['cache-control'] || '').includes('no-store')) {
+  console.error('/api/:path* must send Cache-Control: no-store.');
+  process.exit(1);
+}
+
+console.log('vercel.json contains required SPA security headers, noindex rules, API no-store, and constrained SPA rewrites.');

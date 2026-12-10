@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap');
 /* Legacy tokens kept for admin CSS modules during this pass */
 @import './tokens.css';
 
@@ -84,7 +83,7 @@
   }
 
   .page-hero {
-    @apply relative overflow-hidden pt-[calc(72px+4rem)] pb-16 bg-accent-panel;
+    @apply relative overflow-hidden border-b border-line bg-surface pt-[calc(72px+2.5rem)] pb-12 sm:pt-[calc(72px+3rem)] sm:pb-14;
   }
 
   .eyebrow {

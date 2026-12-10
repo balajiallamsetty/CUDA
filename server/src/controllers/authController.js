@@ -13,7 +13,7 @@ import { permissionsForRole } from '@vignak/shared';
 
 export async function register(req, res, next) {
   try {
-    const { user, token } = await registerUser(req.body, {
+    const { user, token, verificationEmailSent } = await registerUser(req.body, {
       ip: req.ip,
       userAgent: req.get('user-agent'),
     });
@@ -24,6 +24,7 @@ export async function register(req, res, next) {
       data: {
         user: user.toSafeObject(),
         permissions: permissionsForRole(user.role),
+        verificationEmailSent,
       },
     });
   } catch (err) {

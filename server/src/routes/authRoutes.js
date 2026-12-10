@@ -26,7 +26,7 @@ import {
 } from '../validators/index.js';
 import { validateRequest } from '../middleware/validate.js';
 import { authenticate, optionalAuthenticate } from '../middleware/auth.js';
-import { authLimiter, passwordResetLimiter } from '../middleware/rateLimiters.js';
+import { authLimiter, passwordResetLimiter, verifyEmailLimiter } from '../middleware/rateLimiters.js';
 import * as ecosystem from '../controllers/ecosystemController.js';
 
 const router = Router();
@@ -77,9 +77,10 @@ router.get('/me/deliverables/:id', authenticate, ecosystem.getMyDeliverable);
 router.post('/me/deliverables/:id/approve', authenticate, ecosystem.approveDeliverable);
 router.post('/me/deliverables/:id/request-changes', authenticate, ecosystem.requestDeliverableChanges);
 
-router.post('/verify-email/request', authenticate, platform.requestVerifyEmail);
+router.post('/verify-email/request', verifyEmailLimiter, authenticate, platform.requestVerifyEmail);
 router.post(
   '/verify-email/confirm',
+  verifyEmailLimiter,
   authenticate,
   verifyEmailConfirmValidators,
   validateRequest,

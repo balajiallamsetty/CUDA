@@ -3,6 +3,7 @@ import { User } from '../models/User.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { parsePagination, buildMeta, parseSort } from '../utils/pagination.js';
 import { asEnum, asSearchText, assertScalar, escapeRegex } from '../utils/safeQuery.js';
+import { assertPasswordPolicy } from '../utils/passwordPolicy.js';
 import { writeAuditLog } from './auditService.js';
 
 function assertCanManageRole(actor, targetRole, previousRole = null) {
@@ -46,6 +47,11 @@ export async function listUsers(query) {
 
 export async function createUser(payload, actor, meta = {}) {
   assertCanManageRole(actor, payload.role);
+  assertPasswordPolicy(payload.password, {
+    role: payload.role,
+    email: payload.email,
+    fieldLabel: 'Password',
+  });
   const exists = await User.findOne({ email: payload.email.toLowerCase() });
   if (exists) throw new AppError('Email already in use', 409);
 

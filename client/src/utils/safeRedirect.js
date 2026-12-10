@@ -3,6 +3,7 @@
  */
 const ALLOWED_PREFIXES = [
   '/dashboard',
+  '/verify-email',
   '/services',
   '/project-assistance',
   '/portfolio',

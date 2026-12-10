@@ -3,8 +3,10 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
-dotenv.config({ path: path.resolve(__dirname, '../.env') });
+if (process.env.NODE_ENV !== 'test') {
+  dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+  dotenv.config({ path: path.resolve(__dirname, '../.env') });
+}
 
 function parseOrigins(raw) {
   const fallback = 'http://127.0.0.1:5173';
@@ -43,6 +45,9 @@ export function loadEnv(source = process.env) {
 
   const clientOrigins = parseOrigins(source.CLIENT_URL);
   const jwtExpiresIn = source.JWT_EXPIRES_IN || '7d';
+  const canonicalProdClient = isProd
+    ? (clientOrigins.find((o) => o === 'https://cudasolutions.org') || clientOrigins[0])
+    : clientOrigins[0];
 
   return {
     port: Number(source.PORT) || 5000,
@@ -51,7 +56,7 @@ export function loadEnv(source = process.env) {
     jwtSecret,
     jwtExpiresIn,
     jwtExpiresMs: parseExpiresToMs(jwtExpiresIn),
-    clientUrl: clientOrigins[0],
+    clientUrl: canonicalProdClient,
     clientOrigins,
     uploadDir: source.UPLOAD_DIR || '',
     paymentProvider: source.PAYMENT_PROVIDER || '',
@@ -60,12 +65,18 @@ export function loadEnv(source = process.env) {
     isProd,
     isTest,
     isDev,
+    emailProvider: String(source.EMAIL_PROVIDER || '').trim().toLowerCase(),
+    resendApiKey: source.RESEND_API_KEY || '',
+    brevoApiKey: source.BREVO_API_KEY || '',
+    brevoFromEmail: String(source.BREVO_FROM_EMAIL || source.EMAIL_FROM || source.SMTP_FROM || 'noreply@cudasolutions.org').trim(),
+    brevoFromName: String(source.BREVO_FROM_NAME || 'CUDA Solutions').trim(),
+    emailFrom: source.EMAIL_FROM || source.SMTP_FROM || 'noreply@cudasolutions.org',
     smtp: {
       host: source.SMTP_HOST || '',
       port: Number(source.SMTP_PORT) || 587,
       user: source.SMTP_USER || '',
       pass: source.SMTP_PASS || '',
-      from: source.SMTP_FROM || 'noreply@vignak.solutions',
+      from: source.SMTP_FROM || 'noreply@cudasolutions.org',
     },
   };
 }

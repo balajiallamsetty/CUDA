@@ -9,30 +9,35 @@ const BRAND = {
   dark: '/brand/logo-horizontal.png',
   light: '/brand/logo-horizontal-on-dark.png',
   mark: '/brand/mark.png',
+  markDark: '/brand/app-icon-dark.png',
 };
 
 export default function Logo({
   variant = 'wordmark',
   tone = 'dark',
   className = '',
+  imgClassName = '',
 }) {
   const ink = tone === 'light' ? '#ffffff' : '#0B0F19';
 
   if (BRAND_IMAGES_READY) {
     const src = variant === 'mark'
-      ? BRAND.mark
+      ? (tone === 'light' ? BRAND.markDark : BRAND.mark)
       : (tone === 'light' ? BRAND.light : BRAND.dark);
     return (
-      <span className={`inline-flex items-center ${className}`}>
+      <span className={`inline-flex shrink-0 items-center ${className}`}>
         <img
           src={src}
           alt={SITE.legalName}
-          width={variant === 'mark' ? 32 : undefined}
-          height={variant === 'mark' ? 32 : undefined}
+          width={variant === 'mark' ? 32 : 160}
+          height={variant === 'mark' ? 32 : 60}
+          decoding="async"
           className={
-            variant === 'mark'
-              ? 'h-8 w-8 object-contain'
-              : 'h-8 w-auto max-w-[180px] object-contain object-left'
+            imgClassName || (
+              variant === 'mark'
+                ? 'h-8 w-8 object-contain'
+                : 'h-7 w-auto max-w-[138px] object-contain object-left xs:h-8 xs:max-w-[172px] sm:max-w-[186px]'
+            )
           }
         />
       </span>

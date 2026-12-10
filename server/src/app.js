@@ -20,6 +20,7 @@ import publicContentRoutes from './routes/publicContentRoutes.js';
 import paymentRoutes from './routes/paymentRoutes.js';
 import swaggerUi from 'swagger-ui-express';
 import { openApiSpec } from './config/openapi.js';
+import { releaseMetadata } from './config/release.js';
 
 export function createApp() {
   const app = express();
@@ -29,6 +30,8 @@ export function createApp() {
     req.id = crypto.randomUUID();
     res.setHeader('X-Request-Id', req.id);
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
     next();
   });
   app.use(
@@ -44,7 +47,7 @@ export function createApp() {
               styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
               fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
               imgSrc: ["'self'", 'data:', 'https:'],
-              connectSrc: ["'self'", env.clientUrl],
+              connectSrc: ["'self'", ...env.clientOrigins],
               objectSrc: ["'none'"],
               frameAncestors: ["'none'"],
             },
@@ -85,8 +88,11 @@ export function createApp() {
   app.get('/', (req, res) => {
     res.json({
       success: true,
-      name: 'Vignak Solutions API',
-      version: '3.0.0-phase3',
+      name: 'CUDA Solutions API',
+      service: releaseMetadata.service,
+      version: releaseMetadata.version,
+      commit: releaseMetadata.commit,
+      environment: releaseMetadata.environment,
       docs: env.isProd ? '/api/health' : '/api/docs',
     });
   });

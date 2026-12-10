@@ -8,7 +8,6 @@ import { PROJECT_CATEGORIES } from '../data/projectCategories';
 import { PORTFOLIO_PLACEHOLDERS } from '../data/portfolioPlaceholders';
 import { listProjects } from '../services/portfolioService';
 import { useAuth } from '../context/AuthContext';
-import heroImage from '../assets/hero.png';
 
 const pa = PROJECT_ASSISTANCE;
 const startGuestTo = `/register?next=${encodeURIComponent('/dashboard/requests/new')}&service=${SERVICE_SLUGS.PROJECT_ASSISTANCE}`;
@@ -33,7 +32,7 @@ export default function HomePage() {
         categoryLabel: p.category,
         description: p.description,
         technologies: p.technologies || [],
-        image: p.coverImage || '/portfolio/placeholder-web.svg',
+        image: p.images?.[0] || p.coverImage || '/portfolio/placeholder-web.svg',
         client: p.client || '',
         illustrative: false,
       }));
@@ -57,47 +56,75 @@ export default function HomePage() {
         path="/"
       />
 
-      <section className="relative isolate overflow-hidden bg-ink text-white">
-        <div className="absolute inset-0" aria-hidden="true">
-          <img src={heroImage} alt="" className="h-full w-full max-w-full object-cover opacity-40" />
-          <div className="absolute inset-0 bg-gradient-to-br from-ink/95 via-ink/85 to-accent/35" />
-        </div>
-        <div className="relative mx-auto flex max-w-container flex-col justify-center px-4 pb-16 pt-[calc(72px+2.5rem)] sm:px-6 md:pb-20 md:pt-[calc(72px+3.5rem)]">
-          <p className="mb-3 text-sm font-semibold tracking-wide text-accent-mist">
-            {pa.hero.audienceTag}
-          </p>
-          <h1 className="max-w-3xl !text-white md:!text-5xl lg:!text-6xl">
-            {pa.hero.headline}
-          </h1>
-          <p className="mt-4 max-w-xl text-lg text-white/85">
-            {pa.hero.support}
-          </p>
-          <div className="mt-7 flex flex-wrap items-center gap-4">
-            <Button as={Link} to={startTo} variant="inverse" size="lg">
-              {pa.hero.primaryCta.label}
-            </Button>
-            <Link
-              to={pa.hero.secondaryCta.to}
-              className="inline-flex min-h-11 items-center rounded-md px-3 text-base font-semibold text-white/95 underline decoration-white/50 underline-offset-4 transition hover:text-white hover:decoration-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
-            >
-              {pa.hero.secondaryCta.label}
-            </Link>
+      <section className="border-b border-white/10 bg-ink text-white">
+        <div className="mx-auto grid max-w-container gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-12 lg:py-20">
+          <div>
+            <p className="mb-3 text-sm font-semibold tracking-wide text-accent-mist">
+              {pa.hero.audienceTag}
+            </p>
+            <h1 className="max-w-2xl !text-white md:!text-5xl lg:!text-[3.25rem] lg:!leading-[1.12]">
+              {pa.hero.headline}
+            </h1>
+            <p className="mt-4 max-w-xl text-lg text-white/85">
+              {pa.hero.support}
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-4">
+              <Button as={Link} to={startTo} variant="inverse" size="lg">
+                {pa.hero.primaryCta.label}
+              </Button>
+              <Link
+                to={pa.hero.secondaryCta.to}
+                className="inline-flex min-h-11 items-center rounded-md px-3 text-base font-semibold text-white/95 underline decoration-white/50 underline-offset-4 transition hover:text-white hover:decoration-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
+              >
+                {pa.hero.secondaryCta.label}
+              </Link>
+            </div>
           </div>
+
+          <aside
+            aria-label="Project assistance workflow summary"
+            className="rounded-xl border border-white/15 bg-ink-soft p-6"
+          >
+            <p className="m-0 text-xs font-semibold uppercase tracking-[0.08em] text-accent-cyan">
+              Delivery workflow
+            </p>
+            <h2 className="mt-2 !font-sans !text-lg !font-semibold !text-white">
+              From topic selection to final demo
+            </h2>
+            <ol className="mt-4 grid gap-3 p-0 list-none">
+              {pa.inquiryFlow.map((step) => (
+                <li key={step.step} className="flex items-start gap-3 border-b border-white/10 pb-3 last:border-b-0 last:pb-0">
+                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-accent text-xs font-semibold text-white">
+                    {step.step}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="m-0 text-sm font-semibold text-white">{step.title}</p>
+                    <p className="mt-0.5 mb-0 text-xs text-white/75">{step.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-4 border-t border-white/10 pt-3">
+              <p className="m-0 text-xs text-white/75">
+                Core stacks: Python, React, Node.js, FastAPI, MongoDB, PyTorch, and Cloud.
+              </p>
+            </div>
+          </aside>
         </div>
       </section>
 
-      <section className="border-b border-line-soft bg-white py-14">
+      <section className="border-b border-line bg-white py-14">
         <div className="mx-auto max-w-container px-4 sm:px-6">
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
             {pa.values.map((item) => (
-              <article key={item.title}>
+              <article key={item.title} className="border-t-2 border-line pt-4">
                 <h2 className="!font-sans !text-base !font-semibold">{item.title}</h2>
-                <p className="mt-1.5 text-sm">{item.text}</p>
+                <p className="mt-1.5 mb-0 text-sm">{item.text}</p>
               </article>
             ))}
           </div>
 
-          <div className="mt-10 border-t border-line-soft pt-8">
+          <div className="mt-10 border-t border-line pt-8">
             <h2 className="!font-sans !text-lg !font-semibold">Project domains</h2>
             <p className="mt-1 text-sm text-slate-vignak">
               Select a domain to see scope examples and supported stacks.
@@ -107,7 +134,7 @@ export default function HomePage() {
                 <Link
                   key={cat.id}
                   to={`/project-assistance/domains/${cat.id}`}
-                  className={`inline-flex min-h-11 items-center rounded-full border px-3.5 py-2 text-xs font-semibold transition hover:border-accent ${cat.color}`}
+                  className={`inline-flex min-h-11 items-center rounded-md border px-3.5 py-2 text-xs font-semibold transition hover:border-accent ${cat.color}`}
                 >
                   {cat.title}
                 </Link>
@@ -117,15 +144,15 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="border-b border-line-soft bg-surface py-16">
+      <section className="border-b border-line bg-surface py-16">
         <div className="mx-auto max-w-container px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2>Sample project directions</h2>
               <p className="mt-2 max-w-2xl text-base text-slate-vignak">
                 {cmsProjects.length > 0
-                  ? 'Published client work from CUDA Solutions.'
-                  : 'Illustrative projects showing typical problem scopes and technology stacks.'}
+                  ? 'Published client case studies from CUDA Solutions.'
+                  : 'Illustrative demonstrations showing typical problem scopes and technology stacks.'}
               </p>
             </div>
             <Button as={Link} to="/portfolio" variant="secondary">View portfolio</Button>
@@ -136,7 +163,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setFilter('all')}
-                className={`min-h-11 rounded-full px-4 py-2 text-xs font-semibold transition ${
+                className={`min-h-11 rounded-md px-4 py-2 text-xs font-semibold transition ${
                   filter === 'all' ? 'bg-accent text-white' : 'border border-line bg-white text-ink hover:border-ink'
                 }`}
               >
@@ -147,7 +174,7 @@ export default function HomePage() {
                   key={cat.id}
                   type="button"
                   onClick={() => setFilter(cat.id)}
-                  className={`min-h-11 rounded-full px-4 py-2 text-xs font-semibold transition ${
+                  className={`min-h-11 rounded-md px-4 py-2 text-xs font-semibold transition ${
                     filter === cat.id ? 'bg-accent text-white' : 'border border-line bg-white text-ink hover:border-ink'
                   }`}
                 >
@@ -162,9 +189,9 @@ export default function HomePage() {
               <Link
                 key={item.id}
                 to={`/portfolio/${item.slug}`}
-                className="min-w-0 overflow-hidden rounded-2xl border border-line-soft bg-white shadow-soft transition hover:-translate-y-0.5 hover:shadow-card"
+                className="min-w-0 overflow-hidden rounded-xl border border-line bg-white shadow-soft transition hover:border-accent/40"
               >
-                <img src={item.image} alt="" className="h-40 w-full max-w-full object-cover" />
+                <img src={item.image} alt="" className="h-40 w-full max-w-full object-cover" loading="lazy" />
                 <div className="p-5">
                   <div className="flex flex-wrap items-center gap-2">
                     {item.illustrative ? (
@@ -187,18 +214,18 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="bg-accent-panel py-16">
+      <section className="border-b border-line bg-white py-16">
         <div className="mx-auto max-w-container px-4 sm:px-6">
           <h2>What happens after you submit a project brief</h2>
           <p className="lead mt-2">
             Submit your topic once, align on scope and deliverables, and track milestones in your dashboard.
           </p>
-          <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="mt-8 grid gap-4 p-0 list-none sm:grid-cols-2 lg:grid-cols-4">
             {pa.inquiryFlow.map((step) => (
-              <li key={step.step} className="rounded-2xl border border-line-soft bg-white p-5 shadow-soft">
+              <li key={step.step} className="rounded-xl border border-line bg-surface p-5">
                 <span className="text-sm font-semibold text-accent">Step {step.step}</span>
                 <h3 className="mt-1.5 !font-sans !text-lg">{step.title}</h3>
-                <p className="mt-2 text-sm">{step.text}</p>
+                <p className="mt-2 mb-0 text-sm">{step.text}</p>
               </li>
             ))}
           </ol>
@@ -209,7 +236,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="border-b border-line-soft bg-white py-14">
+      <section className="border-b border-line bg-surface py-14">
         <div className="mx-auto flex max-w-container flex-col justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center">
           <div className="max-w-2xl">
             <h2>Services for teams and campuses</h2>
@@ -225,27 +252,29 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="py-16">
+      <section className="bg-white py-16">
         <div className="mx-auto max-w-container px-4 sm:px-6">
           <h2>Common questions</h2>
           <div className="mt-6 grid gap-3">
             {pa.faqs.map((faq) => (
-              <details key={faq.q} className="rounded-xl border border-line-soft bg-white p-5 shadow-soft">
+              <details key={faq.q} className="rounded-xl border border-line bg-surface p-5">
                 <summary className="cursor-pointer font-semibold text-ink">{faq.q}</summary>
-                <p className="mt-3 text-sm">{faq.a}</p>
+                <p className="mt-3 mb-0 text-sm">{faq.a}</p>
               </details>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="bg-ink py-16 text-white">
-        <div className="mx-auto max-w-container px-4 text-center sm:px-6">
-          <h2 className="!text-white">Ready to start your project?</h2>
-          <p className="mx-auto mt-3 max-w-xl text-white/80">
-            Create an account to submit a tracked project brief, or send a general question to our team.
-          </p>
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
+      <section className="bg-ink py-14 text-white">
+        <div className="mx-auto flex max-w-container flex-col items-start justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center">
+          <div>
+            <h2 className="!text-white">Ready to start your project?</h2>
+            <p className="mt-2 mb-0 max-w-xl text-white/80">
+              Create an account to submit a tracked project brief, or send a general question to our team.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
             <Button as={Link} to={startTo} variant="inverse" size="lg">Start a project</Button>
             <Button as={Link} to="/contact" variant="outlineInverse" size="lg">Contact us</Button>
           </div>

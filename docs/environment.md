@@ -12,7 +12,8 @@ Never commit real secrets. Placeholders below are not credentials.
 | `JWT_SECRET` | Yes (32+) | `change_me_to_a_long_random_secret_at_least_32_chars` | Sign JWT cookie | required | required | n/a |
 | `JWT_EXPIRES_IN` | No | `7d` | Token lifetime | optional | optional | n/a |
 | `CLIENT_URL` | Prod yes | `http://127.0.0.1:5173` | CORS allowlist + cookie context (comma-separated origins allowed in parser) | Vite origin | SPA origin (`https://…vercel.app` or custom) | n/a on Vercel |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Prod for reset mail | empty / `587` / empty | Password-reset email | optional (dev logs links) | required for live reset | n/a |
+| `EMAIL_PROVIDER`, `BREVO_API_KEY`, `BREVO_FROM_EMAIL`, `BREVO_FROM_NAME`, `RESEND_API_KEY`, `EMAIL_FROM` | Prod for mail on Render free tier | `brevo` / placeholder / verified Gmail / `CUDA Solutions` | Transactional HTTPS email API (port 443) — works on Render free tier where SMTP ports are blocked; `BREVO_FROM_EMAIL` accepts a verified Gmail sender without DNS changes | optional | required (`EMAIL_PROVIDER=brevo`, `BREVO_API_KEY`, `BREVO_FROM_EMAIL`) | n/a |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Paid SMTP fallback | empty / `587` / empty | SMTP mail delivery (blocked on Render free tier) | optional (dev logs links) | paid tier only | n/a |
 | `UPLOAD_DIR` | No | empty | Local private uploads (ephemeral on Render) | optional | optional / unused if object storage later | n/a |
 | `PAYMENT_PROVIDER` | No | empty | Payment provider name | empty | when wired | n/a |
 | `PAYMENT_WEBHOOK_SECRET` | For webhooks | empty | HMAC for `/api/payments/webhook/:provider` | empty | when wired | n/a |

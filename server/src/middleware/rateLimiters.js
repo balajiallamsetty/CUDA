@@ -47,3 +47,12 @@ export const registrationLimiter = rateLimit({
   skip: skipInTest,
   message: { success: false, message: 'Too many registration attempts. Please try again later.' },
 });
+
+export const verifyEmailLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: skipInTest,
+  message: { success: false, message: 'Too many verification attempts. Please try again later.' },
+});

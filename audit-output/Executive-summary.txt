@@ -1,5 +1,0 @@
-CUDA Solutions | Public website audit | 10 December 2026
-INSUFFICIENT EVIDENCE TO DETERMINE READINESS
-The public homepage communicates a clear student audience and describes specific deliverables. The service catalog populated, illustrative projects are labeled, and contact options include email and WhatsApp. All 27 sampled combinations of three pages and nine widths fit the viewport horizontally.
-The most urgent correction is the legacy host in robots.txt and sitemap.xml. Unknown URLs return HTTP 200 and the live homepage lacks several browser policies declared in the workspace. The privacy notice names collected data but gives no retention period or deletion criterion.
-Scope: 48 public paths visited plus crawler and missing-page checks. Nine of nine specified widths sampled (100% width coverage on three routes). Critical vulnerabilities confirmed: zero. Critical controls still unverified include authenticated authorization, successful lead delivery, recovery and monitoring. Public inspection cannot establish a whole-site score. Track confirmed findings independently of release assurance.

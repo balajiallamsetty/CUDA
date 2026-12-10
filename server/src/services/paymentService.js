@@ -5,6 +5,7 @@ import { WebhookEvent } from '../models/WebhookEvent.js';
 import { WorkProject } from '../models/WorkProject.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { parsePagination, buildMeta } from '../utils/pagination.js';
+import { asEnum } from '../utils/safeQuery.js';
 import { writeAuditLog } from './auditService.js';
 import { env } from '../config/env.js';
 
@@ -84,6 +85,8 @@ export async function getMyPayment(userId, id) {
 export async function listAdminPayments(query, user) {
   const { page, limit, skip } = parsePagination(query);
   const filter = {};
+  const status = asEnum(query?.status, PAYMENT_STATUS_VALUES, 'status');
+  if (status) filter.status = status;
   if (user.role === ROLES.STAFF) {
     const projects = await WorkProject.find({ assignees: user._id }).select('_id').lean();
     filter.workProject = { $in: projects.map((p) => p._id) };

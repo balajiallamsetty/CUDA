@@ -41,6 +41,7 @@ const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 const AdminLoginPage = lazy(() => import('../pages/AdminLoginPage'));
 const ForgotPasswordPage = lazy(() => import('../pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('../pages/ResetPasswordPage'));
+const VerifyEmailPage = lazy(() => import('../pages/VerifyEmailPage'));
 const AdminDashboardPage = lazy(() => import('../pages/admin/AdminDashboardPage'));
 const AdminLeadsPage = lazy(() => import('../pages/admin/AdminLeadsPage'));
 const AdminLeadDetailPage = lazy(() => import('../pages/admin/AdminLeadDetailPage'));
@@ -58,6 +59,8 @@ const AdminWorkProjectsPage = lazy(() => import('../pages/admin/AdminWorkProject
 const AdminWorkProjectDetailPage = lazy(() => import('../pages/admin/AdminWorkProjectDetailPage'));
 const AdminServiceDefinitionsPage = lazy(() => import('../pages/admin/AdminServiceDefinitionsPage'));
 const AdminAssignedOverviewPage = lazy(() => import('../pages/admin/AdminAssignedOverviewPage'));
+const AdminQuotationsPage = lazy(() => import('../pages/admin/AdminQuotationsPage'));
+const AdminPaymentsPage = lazy(() => import('../pages/admin/AdminPaymentsPage'));
 
 function RouteFallback() {
   return (
@@ -98,6 +101,7 @@ export default function AppRoutes() {
 
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
 
         <Route
           path="/dashboard"
@@ -201,6 +205,22 @@ export default function AppRoutes() {
             element={(
               <RequirePermission permission={PERMISSIONS.DASHBOARD_READ}>
                 <AdminAssignedOverviewPage />
+              </RequirePermission>
+            )}
+          />
+          <Route
+            path="quotations"
+            element={(
+              <RequirePermission permission={PERMISSIONS.QUOTATIONS_READ}>
+                <AdminQuotationsPage />
+              </RequirePermission>
+            )}
+          />
+          <Route
+            path="payments"
+            element={(
+              <RequirePermission permission={PERMISSIONS.PAYMENTS_READ}>
+                <AdminPaymentsPage />
               </RequirePermission>
             )}
           />

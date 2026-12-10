@@ -23,7 +23,8 @@
     "lint": "npm run lint -w client && npm run lint -w server",
     "seed:admin": "npm run seed:admin -w server",
     "seed:content": "npm run seed:content -w server",
-    "db:cleanup-users": "npm run db:cleanup-users -w server"
+    "db:cleanup-users": "npm run db:cleanup-users -w server",
+    "db:cleanup-prod": "npm run db:cleanup-prod -w server"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",

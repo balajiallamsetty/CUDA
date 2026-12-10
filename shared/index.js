@@ -65,6 +65,20 @@ export const PROJECT_CATEGORIES = Object.freeze({
 
 export const PROJECT_CATEGORY_VALUES = Object.freeze(Object.values(PROJECT_CATEGORIES));
 
+export const CASE_STUDY_TYPES = Object.freeze({
+  CLIENT_CASE_STUDY: 'CLIENT_CASE_STUDY',
+  INTERNAL_PROJECT: 'INTERNAL_PROJECT',
+  ILLUSTRATIVE_DEMO: 'ILLUSTRATIVE_DEMO',
+});
+
+export const CASE_STUDY_TYPE_VALUES = Object.freeze(Object.values(CASE_STUDY_TYPES));
+
+export const CASE_STUDY_TYPE_LABELS = Object.freeze({
+  CLIENT_CASE_STUDY: 'Client case study',
+  INTERNAL_PROJECT: 'Internal project',
+  ILLUSTRATIVE_DEMO: 'Illustrative demonstration',
+});
+
 export const BUDGET_RANGES = Object.freeze([
   'Under ₹25,000',
   '₹25,000 – ₹75,000',

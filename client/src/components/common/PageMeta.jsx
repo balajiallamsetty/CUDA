@@ -12,11 +12,17 @@ function upsertMeta(attr, key, content) {
   el.setAttribute('content', content);
 }
 
+function removeMeta(attr, key) {
+  const el = document.head.querySelector(`meta[${attr}="${key}"]`);
+  if (el) el.remove();
+}
+
 export default function PageMeta({
   title,
   description,
   path = '/',
   image = '/favicon.png',
+  noIndex = false,
 }) {
   useEffect(() => {
     const brand = SITE.legalName;
@@ -32,6 +38,12 @@ export default function PageMeta({
     upsertMeta('property', 'og:image', `${window.location.origin}${image}`);
     upsertMeta('name', 'twitter:card', 'summary_large_image');
 
+    if (noIndex) {
+      upsertMeta('name', 'robots', 'noindex, nofollow');
+    } else {
+      removeMeta('name', 'robots');
+    }
+
     let canonical = document.head.querySelector('link[rel="canonical"]');
     if (!canonical) {
       canonical = document.createElement('link');
@@ -39,7 +51,7 @@ export default function PageMeta({
       document.head.appendChild(canonical);
     }
     canonical.setAttribute('href', `${window.location.origin}${path}`);
-  }, [title, description, path, image]);
+  }, [title, description, path, image, noIndex]);
 
   return null;
 }

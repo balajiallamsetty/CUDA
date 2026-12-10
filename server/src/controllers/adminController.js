@@ -25,7 +25,7 @@ export async function adminMe(req, res) {
 
 export async function dashboardStats(req, res, next) {
   try {
-    const stats = await getDashboardStats(req.user);
+    const stats = await getDashboardStats(req.user, req.query);
     res.json({ success: true, data: stats });
   } catch (err) {
     next(err);

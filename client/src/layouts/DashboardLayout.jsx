@@ -48,6 +48,16 @@ export default function DashboardLayout() {
     setOpen(false);
   }, [location.pathname]);
 
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onChange = (e) => {
+      if (e.matches) setOpen(false);
+    };
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
+
   useDrawerA11y({ open, onClose: close, containerRef: panelRef, triggerRef });
 
   useEffect(() => {
@@ -111,8 +121,19 @@ export default function DashboardLayout() {
               role="dialog"
               aria-modal="true"
               aria-label="Dashboard menu"
-              className="fixed inset-y-0 left-0 z-50 w-[min(280px,86vw)] overflow-y-auto border-r border-line-soft bg-white p-4 shadow-lift lg:hidden"
+              className="fixed inset-y-0 left-0 z-50 w-[min(280px,86vw)] overflow-y-auto border-r border-line-soft bg-white p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-lift lg:hidden"
             >
+              <div className="mb-3 flex items-center justify-between border-b border-line-soft pb-3">
+                <span className="text-sm font-semibold text-ink">Dashboard</span>
+                <button
+                  type="button"
+                  onClick={close}
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-line bg-white px-3 text-sm font-semibold text-ink hover:border-ink"
+                  aria-label="Close dashboard menu"
+                >
+                  Close
+                </button>
+              </div>
               <DashboardNav links={links} onNavigate={close} />
             </aside>
           </>

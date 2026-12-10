@@ -7,8 +7,9 @@ import { asEnum, asSearchText, assertScalar, pickFields } from '../utils/safeQue
 import { writeAuditLog } from './auditService.js';
 
 const PROJECT_WRITE_FIELDS = [
-  'title', 'category', 'client', 'description', 'challenge', 'solution',
-  'technologies', 'results', 'images', 'externalUrl', 'published', 'featured', 'archived', 'slug',
+  'title', 'category', 'projectType', 'client', 'industry', 'duration',
+  'description', 'challenge', 'solution', 'technologies', 'deliverables',
+  'results', 'testimonial', 'images', 'externalUrl', 'published', 'featured', 'archived', 'slug',
 ];
 
 export async function listAdminProjects(query) {

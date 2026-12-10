@@ -1,4 +1,4 @@
-const SENSITIVE_KEYS = /password|token|authorization|cookie|secret|smtp_pass|jwt/i;
+const SENSITIVE_KEYS = /password|token|authorization|cookie|secret|smtp_pass|jwt|api_?key/i;
 
 function sanitize(value, depth = 0) {
   if (depth > 4 || value == null) return value;

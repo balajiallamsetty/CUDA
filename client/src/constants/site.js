@@ -17,7 +17,7 @@ export const SITE = {
   email: 'cudasolutionstech@gmail.com',
   phone: '+91 78427 04429',
   whatsapp: '+91 78427 04429',
-  website: '[INSERT OFFICIAL WEBSITE]',
+  website: 'https://cudasolutions.org',
   address: 'Vadlamudi',
   city: 'Guntur',
   state: 'Andhra Pradesh',

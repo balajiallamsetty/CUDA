@@ -1,14 +1,15 @@
-# Operations runbook
+# Operations & Recovery Runbook
 
-## Local
+## Local development
 
 1. Copy `.env.example` to `server/.env`.
-2. Set `JWT_SECRET` (≥32 random characters), `MONGODB_URI`, `CLIENT_URL=http://127.0.0.1:5173`.
-3. `npm install` then `npm run server` and `npm run client` (two terminals). Do not bind Vite to `0.0.0.0`.
+2. Set `JWT_SECRET` (32+ random characters), `MONGODB_URI`, `CLIENT_URL=http://127.0.0.1:5173`.
+3. `npm ci` then `npm run server` and `npm run client` (two terminals). Keep Vite on `127.0.0.1` on Windows to avoid IPv6 cookie mismatches.
 
-## Render API cold start (VG-001)
+## Render API cold start and email delivery
 
-Free Render dynos sleep. `/api/health` may return 503 until the process boots. Keep-warm with an external uptime ping every 5 minutes, or use a paid instance.
+- Free Render instances sleep after inactivity; `/api/health` may return 503 during cold boot. Use an uptime monitor ping or upgrade to a paid Render instance if constant availability is needed.
+- **Email delivery on Render free tier:** Render blocks outbound SMTP ports 25, 465, and 587 on free web services. Configure `EMAIL_PROVIDER=resend` (with `RESEND_API_KEY`) or `EMAIL_PROVIDER=brevo` (with `BREVO_API_KEY`) and `EMAIL_FROM` to send verification and password-reset emails over HTTPS port 443. Paid Render instances also support `SMTP_HOST`/`SMTP_PORT`.
 
 ## Activity visibility migration
 
@@ -16,30 +17,27 @@ Free Render dynos sleep. `/api/health` may return 503 until the process boots. K
 node server/scripts/backfillActivityVisibility.js
 ```
 
-Idempotent. Defaults missing `visibility` to INTERNAL; promotes `PROJECT_CREATED` and `MILESTONE_UPDATED` to CLIENT.
+Idempotent. Defaults missing `visibility` to `INTERNAL`; promotes `PROJECT_CREATED` and `MILESTONE_UPDATED` to `CLIENT`.
 
 ## File storage
 
-Local disk on Render is **ephemeral**. `storageService` is swap-ready; choose S3/R2/Cloudinary before relying on uploads in production.
+Local disk on Render is ephemeral. `storageService` is swap-ready for S3/R2 object storage before relying on persistent uploads in production.
 
-## Rotate secrets
+## Backup and recovery
 
-1. Generate a new `JWT_SECRET` (≥32 chars) in Render. All sessions will expire.
-2. Rotate `MONGODB_URI` password, `SMTP_PASS`, `PAYMENT_WEBHOOK_SECRET`.
-3. If git history ever contained a secret, rotate it and consider BFG/`git filter-repo` (do not rewrite history without owner approval).
+- **Primary datastore:** MongoDB Atlas daily continuous backups / snapshots (retain 7–30 days; take a manual snapshot before schema migrations).
+- **Restore drill:** Restore Atlas snapshot to a **new** database, point staging `MONGODB_URI` to it, verify `/api/ready` and admin reads, then promote.
+- **Short-lived tokens:** Password-reset and email-verification tokens are hashed and short-lived (1h / 24h); after a restore, users simply request a fresh link.
 
-## Login backoff (SEC-013)
+## Rotate secrets & incident response
 
-Failed logins apply a **progressive delay** keyed by email (in-process memory) plus the existing IP `authLimiter`. Unknown and known emails share the same 401 message. This does **not** hard-lock a victim inbox.
+1. Disable compromised accounts (`isActive: false` — sessions are immediately rejected via `credentialsChangedAt`).
+2. Review `/api/admin/audit-logs`.
+3. Rotate `JWT_SECRET` (32+ chars) in Render to invalidate all active JWT cookies immediately.
+4. Rotate `MONGODB_URI` password, `RESEND_API_KEY`/`BREVO_API_KEY`/`SMTP_PASS`, and `PAYMENT_WEBHOOK_SECRET` if exposed.
+5. If git history ever contained a secret, rotate immediately and seek owner authorization before rewriting history.
 
-Multi-instance production (more than one Render/API process) must share this state via **Redis or Mongo**; the in-memory map is per process and resets on deploy.
+## Login backoff and CI gates
 
-CI runs Gitleaks and Semgrep **without** `continue-on-error`. Findings or a failed Semgrep install fail the job. Checkout uses `fetch-depth: 0`. Action tags are pinned to commit SHAs. Local gates: `scripts/git-secret-scan.mjs` (gitleaks CLI was not installed on the close-out machine), `semgrep --config p/owasp-top-ten`, and `eslint-plugin-security` on the server.
-
-Gitleaks Action on a private repo may require a Gitleaks license; that is an expected CI failure until licensed.
-
-## Incident basics
-
-1. Disable compromised users (`isActive: false`) — sessions die via `credentialsChangedAt`.
-2. Check `/api/admin/audit-logs`.
-3. Rotate JWT and cookie-clear by changing `JWT_SECRET`.
+- Failed logins apply progressive in-process backoff per email plus IP `authLimiter`. Multi-instance production should move backoff state to Redis or MongoDB.
+- CI runs `lint`, Jest/Vitest, `build`, `check-security-headers.mjs`, `git-secret-scan.mjs`, Gitleaks (`fetch-depth: 0`), Semgrep (`p/owasp-top-ten`), `npm audit --omit=dev --audit-level=high`, and Playwright E2E across Chromium, Firefox, WebKit, and mobile viewports without `continue-on-error`.

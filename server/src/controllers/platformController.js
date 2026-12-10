@@ -123,7 +123,15 @@ export async function downloadMyDocument(req, res, next) {
 export async function requestVerifyEmail(req, res, next) {
   try {
     const result = await emailVerificationService.requestEmailVerification(req.user, metaFrom(req));
-    res.json({ success: true, message: result.message });
+    res.json({
+      success: true,
+      message: result.message,
+      data: {
+        sent: Boolean(result.sent),
+        alreadyVerified: Boolean(result.alreadyVerified),
+        cooldownSeconds: result.cooldownSeconds || 0,
+      },
+    });
   } catch (err) {
     next(err);
   }
@@ -138,8 +146,11 @@ export async function confirmVerifyEmail(req, res, next) {
     );
     res.json({
       success: true,
-      message: 'Email verified',
-      data: { user: result.user.toSafeObject() },
+      message: result.alreadyVerified ? 'Email is already verified' : 'Email verified',
+      data: {
+        user: result.user.toSafeObject(),
+        alreadyVerified: Boolean(result.alreadyVerified),
+      },
     });
   } catch (err) {
     next(err);

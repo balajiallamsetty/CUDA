@@ -1,14 +1,19 @@
 import { getDbHealth } from '../config/db.js';
 import { env } from '../config/env.js';
+import { releaseMetadata } from '../config/release.js';
 
 const startedAt = Date.now();
 
-/** Liveness — minimal public signal */
+/** Liveness — minimal public signal with safe release metadata */
 export function getHealth(req, res) {
   res.status(200).json({
     success: true,
     status: 'ok',
-    service: 'vignak-api',
+    service: releaseMetadata.service,
+    version: releaseMetadata.version,
+    commit: releaseMetadata.commit,
+    environment: releaseMetadata.environment,
+    ...(releaseMetadata.buildTimestamp ? { buildTimestamp: releaseMetadata.buildTimestamp } : {}),
     timestamp: new Date().toISOString(),
   });
 }
@@ -20,6 +25,9 @@ export function getReady(req, res) {
   const body = {
     success: healthy,
     status: healthy ? 'ready' : 'not_ready',
+    service: releaseMetadata.service,
+    version: releaseMetadata.version,
+    commit: releaseMetadata.commit,
     timestamp: new Date().toISOString(),
   };
   if (!env.isProd) {

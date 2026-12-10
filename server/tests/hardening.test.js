@@ -201,7 +201,7 @@ describe('SEC-007 payment webhook HMAC', () => {
   });
 });
 
-describe('SEC-010 email verify bound to session', () => {
+describe('SEC-010 & Phase 2 email verification', () => {
   it('rejects another user confirming a token', async () => {
     const a = await createUser({ email: 'va@test.com', role: ROLES.USER });
     await createUser({ email: 'vb@test.com', role: ROLES.USER });
@@ -217,6 +217,77 @@ describe('SEC-010 email verify bound to session', () => {
     const res = await b.post('/api/auth/verify-email/confirm').send({ token: raw });
     expect(res.status).toBe(400);
   });
+
+  it('verifies email, rejects reused/expired tokens, enforces cooldown, and handles provider failure', async () => {
+    const { setMailTransportForTests } = await import('../src/utils/mailer.js');
+    const { EmailVerificationToken } = await import('../src/models/EmailVerificationToken.js');
+    try {
+      const sent = [];
+      setMailTransportForTests(async (msg) => {
+        sent.push(msg);
+        return { queued: true, provider: 'test' };
+      });
+
+      await createUser({ email: 'verifyme@test.com', role: ROLES.USER });
+      const agent = await loginAgent('verifyme@test.com');
+
+      // Request verification email
+      const req1 = await agent.post('/api/auth/verify-email/request');
+      expect(req1.status).toBe(200);
+      expect(req1.body.data.sent).toBe(true);
+      expect(sent.length).toBe(1);
+      expect(sent[0].subject).toContain('CUDA Solutions');
+
+      const match = sent[0].text.match(/\/verify-email#token=([a-f0-9]+)/i);
+      expect(match).toBeTruthy();
+      const rawToken = match[1];
+
+      // Cooldown prevents immediate second request
+      const req2 = await agent.post('/api/auth/verify-email/request');
+      expect(req2.status).toBe(429);
+
+      // Invalid token rejected
+      const badConfirm = await agent.post('/api/auth/verify-email/confirm').send({ token: 'invalid-token' });
+      expect(badConfirm.status).toBe(400);
+
+      // Successful verification
+      const okConfirm = await agent.post('/api/auth/verify-email/confirm').send({ token: rawToken });
+      expect(okConfirm.status).toBe(200);
+      expect(okConfirm.body.data.user.emailVerifiedAt).toBeTruthy();
+
+      // Reused token rejected
+      const reuseConfirm = await agent.post('/api/auth/verify-email/confirm').send({ token: rawToken });
+      expect(reuseConfirm.status).toBe(400);
+
+      // Already verified account request does not resend
+      const reqAfter = await agent.post('/api/auth/verify-email/request');
+      expect(reqAfter.status).toBe(200);
+      expect(reqAfter.body.data.alreadyVerified).toBe(true);
+
+      // Expired token rejected
+      const u2 = await createUser({ email: 'expired@test.com', role: ROLES.USER });
+      const expiredRaw = 'expired-token-1234567890';
+      await EmailVerificationToken.create({
+        user: u2._id,
+        tokenHash: crypto.createHash('sha256').update(expiredRaw).digest('hex'),
+        expiresAt: new Date(Date.now() - 1000),
+      });
+      const u2Agent = await loginAgent('expired@test.com');
+      const expRes = await u2Agent.post('/api/auth/verify-email/confirm').send({ token: expiredRaw });
+      expect(expRes.status).toBe(400);
+
+      // Email provider failure returns 502 and rolls back token
+      setMailTransportForTests(async () => {
+        throw new Error('SMTP connection refused');
+      });
+      const failReq = await u2Agent.post('/api/auth/verify-email/request');
+      expect(failReq.status).toBe(502);
+      const remainingTokens = await EmailVerificationToken.countDocuments({ user: u2._id, usedAt: null, expiresAt: { $gt: new Date() } });
+      expect(remainingTokens).toBe(0);
+    } finally {
+      setMailTransportForTests(null);
+    }
+  });
 });
 
 describe('SEC-009 path traversal', () => {
@@ -226,15 +297,93 @@ describe('SEC-009 path traversal', () => {
   });
 });
 
-describe('QA-002 password policy', () => {
-  it('rejects 8-character register passwords', async () => {
-    const res = await request(app).post('/api/auth/register').send({
+describe('Phase 3 8-character customer password policy', () => {
+  it('rejects 7-character passwords and password mismatches', async () => {
+    const tooShort = await request(app).post('/api/auth/register').send({
       name: 'Short',
-      email: 'short@test.com',
-      password: 'Short1!a',
-      passwordConfirm: 'Short1!a',
+      email: 'short7@test.com',
+      password: 'Seven77',
+      passwordConfirm: 'Seven77',
     });
-    expect(res.status).toBe(400);
+    expect(tooShort.status).toBe(400);
+
+    const mismatch = await request(app).post('/api/auth/register').send({
+      name: 'Mismatch',
+      email: 'mismatch@test.com',
+      password: 'bluemoon',
+      passwordConfirm: 'bluemoon2',
+    });
+    expect(mismatch.status).toBe(400);
+  });
+
+  it('allows 8-character passwords without special composition rules and longer passphrases', async () => {
+    const eight = await request(app).post('/api/auth/register').send({
+      name: 'Eight Char',
+      email: 'eight@test.com',
+      password: 'bluemoon',
+      passwordConfirm: 'bluemoon',
+    });
+    expect(eight.status).toBe(201);
+
+    const passphrase = await request(app).post('/api/auth/register').send({
+      name: 'Passphrase User',
+      email: 'phrase@test.com',
+      password: 'correct horse battery staple',
+      passwordConfirm: 'correct horse battery staple',
+    });
+    expect(passphrase.status).toBe(201);
+  });
+
+  it('rejects common compromised passwords and applies 8-char policy consistently to admin/staff accounts', async () => {
+    const common = await request(app).post('/api/auth/register').send({
+      name: 'Weak',
+      email: 'weak@test.com',
+      password: 'password',
+      passwordConfirm: 'password',
+    });
+    expect(common.status).toBe(400);
+
+    await createUser({ email: 'super@test.com', role: ROLES.SUPER_ADMIN });
+    const superAgent = await loginAgent('super@test.com');
+
+    const tooShortStaff = await superAgent.post('/api/admin/users').send({
+      name: 'Staff Too Short',
+      email: 'staff7@test.com',
+      password: 'Seven77',
+      role: ROLES.STAFF,
+    });
+    expect(tooShortStaff.status).toBe(400);
+
+    const commonStaff = await superAgent.post('/api/admin/users').send({
+      name: 'Staff Common',
+      email: 'staffcommon@test.com',
+      password: 'admin123',
+      role: ROLES.ADMIN,
+    });
+    expect(commonStaff.status).toBe(400);
+
+    const eightCharStaff = await superAgent.post('/api/admin/users').send({
+      name: 'Staff Eight Char',
+      email: 'staff8@test.com',
+      password: 'bluemoon',
+      role: ROLES.ADMIN,
+    });
+    expect(eightCharStaff.status).toBe(201);
+
+    const staffLogin = await loginAgent('staff8@test.com', 'bluemoon');
+    expect(staffLogin).toBeTruthy();
+
+    const changeShort = await superAgent.post('/api/auth/change-password').send({
+      currentPassword: 'StrongPassword123!',
+      newPassword: 'short77',
+    });
+    expect(changeShort.status).toBe(400);
+
+    const changeEight = await superAgent.post('/api/auth/change-password').send({
+      currentPassword: 'StrongPassword123!',
+      newPassword: 'starlight',
+    });
+    expect(changeEight.status).toBe(200);
   });
 });
 

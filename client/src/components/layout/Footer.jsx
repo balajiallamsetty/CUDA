@@ -10,7 +10,7 @@ export default function Footer() {
     <footer className="mt-auto bg-[#0b1220] py-16 text-white">
       <div className="mx-auto grid max-w-container gap-10 px-4 sm:px-6 md:grid-cols-[2fr_1fr_1fr]">
         <div>
-          <Logo tone="dark" className="mb-4" />
+          <Logo tone="light" className="mb-4" />
           <p className="m-0 max-w-md text-slate-100">{SITE.tagline}</p>
           <p className="mt-3 m-0 max-w-md text-sm text-slate-200">{siteFullAddress()}</p>
           <ul className="mt-4 m-0 grid list-none gap-2 p-0 text-sm text-white">
@@ -37,9 +37,9 @@ export default function Footer() {
           <p className="mb-3 font-semibold text-white">Explore</p>
           <ul className="m-0 grid list-none gap-2.5 p-0">
             <li><Link className="inline-flex min-h-11 min-w-11 items-center text-white hover:text-accent-mist" to="/project-assistance">Project Assistance</Link></li>
-            <li><Link className="inline-flex min-h-11 min-w-11 items-center text-white hover:text-accent-mist" to="/portfolio">Portfolio</Link></li>
-            <li><Link className="inline-flex min-h-11 min-w-11 items-center text-white hover:text-accent-mist" to="/talks">Talks</Link></li>
             <li><Link className="inline-flex min-h-11 min-w-11 items-center text-white hover:text-accent-mist" to="/services">Services</Link></li>
+            <li><Link className="inline-flex min-h-11 min-w-11 items-center text-white hover:text-accent-mist" to="/portfolio">Portfolio</Link></li>
+            <li><Link className="inline-flex min-h-11 min-w-11 items-center text-white hover:text-accent-mist" to="/start-project">General Inquiry</Link></li>
           </ul>
         </div>
         <div>
